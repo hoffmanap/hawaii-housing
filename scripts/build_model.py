@@ -264,61 +264,40 @@ COUNTY_CONFIG = {
         "zoning_field": "zone_dist",
         "taxclass_field": "pittcode",
         "lot_area_field": "gisacres",
-        # CONFIRMED 2026-12-14 against the Hawai'i Statewide GIS Program's
-        # own data dictionary (files.hawaii.gov/dbedt/op/gis/data/
-        # osds_ni.pdf, user-supplied) -- the authoritative, STATEWIDE source
-        # for this exact `pittcode` field, stronger than a county-specific
-        # item. This resolved an intermediate finding from earlier the same
-        # day that turned out to be a false alarm: a real Maui ordinance
-        # (Maui County Code Sec. 3.48.305) lists Maui's 12 real-property tax
-        # categories by NAME in a different order than the numeric PITT
-        # scheme, which briefly looked like evidence the borrowed Hawai'i
-        # County numbering was wrong. The statewide GIS dictionary instead
-        # confirms the x100 scheme for 100-900 (Improved Residential/
-        # Apartment/Commercial/Industrial/Agricultural & Rural/Conservation/
-        # Hotel and Resort/Homeowner) IS the same across islands, same as
-        # Hawai'i County -- what genuinely differs by island is code 0's
-        # meaning (Maui: Timeshare; Hawai'i County: Affordable Rental
-        # Housing) and the codes above 900, which the dictionary confirms
-        # for Maui specifically: 1000's = "Commercialized Residential (Maui
-        # only)" -- a short-term-rental-operated dwelling, added below per
-        # the user's explicit decision that it counts as existing
-        # residential stock despite its distinct tax status. 800's =
-        # "Unimproved Residential" (vacant residentially-zoned land, no
-        # structure) is correctly NOT added -- this set is for existing
-        # BUILT stock. Maui's 0 (Timeshare) is also correctly NOT added --
-        # resort/vacation-ownership housing, treated like Hotel and Resort.
-        # Value-count distribution inspected 2026-10-24: 900 (23,727), 100
-        # (12,896), 500 (7,156), 1200 (2,646), 600 (1,281), 300 (1,045), 400
-        # (923), 1100 (467), 999 (465), 700 (209), 200 (209), 1000 (136), 0
-        # (79), 666 (6). Codes 1100 and 1200 remain unresolved -- the
-        # statewide dictionary only names a single "1000's" bucket, not a
-        # breakdown of every code above 900, so they stay excluded rather
-        # than guessed at; these may correspond to Maui's remaining real
-        # categories (Time Share already covered by 0, so plausibly TVR-STRH
-        # and/or Long-Term Rental), but which code is which is still not
-        # confirmed.
-        # UPDATED 2026-12-14: 1000 added, confirmed via the Hawai'i Statewide
-        # GIS Program's own data dictionary (files.hawaii.gov/dbedt/op/gis/
-        # data/osds_ni.pdf, user-supplied), the authoritative source for
-        # this exact `pittcode` field (not a county-specific item, the
-        # statewide GIS program's own documentation) -- "1000's:
-        # Commercialized Residential (Maui only)". Per the user's explicit
-        # decision (2026-12-14): a Commercialized Residential parcel is a
-        # physical dwelling used as a short-term rental, and counts as
-        # existing residential housing stock here despite its distinct tax
-        # status, consistent with how other occupied dwelling types are
-        # counted regardless of tax/occupancy classification. This same
-        # source also confirms 0 = "Timeshare (Maui only)" (NOT added here
-        # -- a timeshare unit is resort/vacation-ownership housing, treated
-        # like Hotel and Resort, not standard residential stock) and 800's =
-        # "Unimproved Residential" (vacant residentially-zoned land with no
-        # structure -- correctly NOT added, since this set is for existing
-        # BUILT residential stock). Codes 1100 and 1200 remain unresolved --
-        # this source only names a single "1000's" bucket, not a
-        # breakdown of every code above 900, so they stay excluded rather
-        # than guessed at.
-        "existing_residential_taxclasses": {100, 200, 900, 1000},
+        # FULLY CONFIRMED 2026-12-14 against the Hawai'i Statewide GIS
+        # Program's own Neighbor Island Parcels metadata
+        # (files.hawaii.gov/dbedt/op/gis/data/niparcels.pdf, user-supplied
+        # via a Scribd link; the real PDF was located and pulled directly
+        # since Scribd itself only serves a landing-page summary), whose
+        # PITTCODE/class-code table states it was "Confirmed with
+        # Counties, May 2025" -- for Maui specifically, by name, "per Elisse
+        # Deleissegues, Maui County, 5/22/25." This supersedes the prior,
+        # partial confirmation (an earlier, less-current statewide source,
+        # osds_ni.pdf, which named only a single "1000's: Commercialized
+        # Residential" bucket and left 1100/1200 unresolved) with the full,
+        # gap-free table: 0 Timeshare; 100 Non-Owner-Occupied/Residential;
+        # 200 Apartment; 300 Commercial; 400 Industrial; 500 Agricultural;
+        # 600 Conservation; 700 Hotel/Resort; 800 "No longer used" (osds_ni
+        # had called this "Unimproved Residential" -- this newer, dated,
+        # named-county-staff source supersedes that); 900 Owner-Occupied/
+        # Homeowner; 1000 Commercialized Residential; 1100 Short Term
+        # Rental; 1200 Long Term Rental; 666 "No longer used"; 999 Multiple
+        # PITT codes for a single TMK. 1200 (Long Term Rental) is
+        # unambiguously residential housing stock, added here. 1100 (Short
+        # Term Rental) is the same category of judgment the user already
+        # made explicitly for 1000 (Commercialized Residential) -- a
+        # physical dwelling operated as a rental counts as existing
+        # residential stock despite its distinct tax status -- so that
+        # decision is extended to 1100 rather than re-asked under a
+        # different code. 0 (Timeshare), 666, and 800 (both "no longer
+        # used") stay excluded: resort/vacation-type or retired codes, not
+        # standard occupied housing stock. Value-count distribution
+        # inspected 2026-10-24: 900 (23,727), 100 (12,896), 500 (7,156),
+        # 1200 (2,646), 600 (1,281), 300 (1,045), 400 (923), 1100 (467),
+        # 999 (465), 700 (209), 200 (209), 1000 (136), 0 (79), 666 (6) --
+        # no 800s observed in this snapshot, consistent with it being a
+        # retired code.
+        "existing_residential_taxclasses": {100, 200, 900, 1000, 1100, 1200},
         "owner_occupied_taxclasses": None,
         # CONFIRMED 2026-10-24 via direct WebFetch of Maui County
         # Ordinance 4936 (mauicounty.gov/DocumentCenter/View/115314/Ord-4936),
