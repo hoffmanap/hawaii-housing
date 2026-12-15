@@ -2339,14 +2339,13 @@ def run_parking_reduction_scenario(county: str, params: ScenarioParams | None = 
     # Real, county-specific current-code ADU parking requirement, not a
     # single Kauai figure assumed to hold everywhere:
     # - Kauai/Honolulu: 1 space/unit (as before).
-    # - Hawai'i County: Zoning Code Sec. 25-4-53 -- confirmed via a real
-    #   permit-approval condition (Planning Dept. Ohana Dwelling permit
-    #   22-0008, Condition 6(d), gis.hawaiicounty.gov) citing a 2-space
-    #   minimum for an ohana/accessory dwelling unit. This is sourced from
-    #   one permit's condition referencing the code section, not the
-    #   master zoning-code parking table itself, so it is reported as the
-    #   best real evidence found rather than a verified blanket minimum --
-    #   stated here, not hidden.
+    # - Hawai'i County: Zoning Code Sec. 25-6-37 (ADU-specific parking rule)
+    #   points to the general residential parking table at Sec. 25-4-51(7),
+    #   which sets 2 spaces per dwelling unit for single-family/double-
+    #   family/duplex uses -- confirmed directly from the code text
+    #   (2026-11-21), superseding an earlier, weaker citation to a single
+    #   permit's condition. This is now the real, general, citable code
+    #   section, not a one-off permit condition.
     # - Maui: County Code Sec. 19.36B.020 (as amended by Ord. 5983, 2023)
     #   -- an accessory dwelling is explicitly required to provide "the
     #   same minimum number of off-street parking spaces as a single-
@@ -2379,9 +2378,9 @@ def run_parking_reduction_scenario(county: str, params: ScenarioParams | None = 
     elif county == "hawaii":
         metadata["post_reform_parking_supply_context"] = hawaii_parking_reform_context()
         metadata["current_code_parking_requirement_source"] = (
-            "Hawai'i County Zoning Code Sec. 25-4-53, as cited in Ohana Dwelling permit "
-            "22-0008 Condition 6(d) (gis.hawaiicounty.gov) -- a 2-space minimum confirmed via "
-            "that permit condition, not the master zoning-code table directly."
+            "Hawai'i County Code Sec. 25-6-37 (ADU parking), which applies the general "
+            "residential parking table at Sec. 25-4-51(7) -- 2 spaces per dwelling unit for "
+            "single-family/double-family/duplex uses, confirmed directly from the code text."
         )
     elif county == "maui":
         metadata["post_reform_parking_supply_context"] = maui_parking_reform_context()
