@@ -162,27 +162,40 @@ COUNTY_CONFIG = {
         "zoning_field": "zone",
         "taxclass_field": "pittcode",
         "lot_area_field": "gisacres",
-        # CONFIRMED 2026-10-26 against Hawai'i County's own authoritative
-        # source -- the item description on the county's official ArcGIS
-        # layer "County of Hawai'i Properties as of April 2025"
-        # (arcgis.com item 9072608159f64005bfdf6aa1fee24197, Real Property
-        # Tax Office / Planning Department): "PittCode (Long Integer)
-        # Possession, Interest, Time, and Title (PITT) Code used to
-        # identify the tax rate applied to the property. For Hawai'i
-        # County, PITT Codes are as follows: Residential (100), Apartment
-        # (200), Commercial (300), Industrial (400), Agricultural or
-        # Native Forests (500), Conservation (600), Hotel and Resort
-        # (700), Homeowner (900), Multiple codes for a single TMK (999),
-        # or Unknown (0). For tax rate purposes in Hawai'i County, a PITT
-        # Code of 0 is used for Affordable Rental Housing." This replaces
-        # the earlier "unconfirmed working hypothesis" flag (the /100
-        # decode is now a cited fact, not a guess) and corrects one part
-        # of it: 0 is NOT a sentinel/unclassified code as previously
-        # assumed -- it specifically means Affordable Rental Housing,
-        # itself a residential use, so it's now included below (999,
-        # "multiple codes for a single TMK," stays excluded -- genuinely
-        # ambiguous, not residential-specific).
-        "existing_residential_taxclasses": {0, 100, 200, 900},
+        # CORRECTED 2026-12-15, REVERSING the 2026-10-26 entry below. A
+        # second source (Hawai'i Statewide GIS Program's Neighbor Island
+        # Parcels metadata, files.hawaii.gov/dbedt/op/gis/data/niparcels.pdf,
+        # "Confirmed with Counties, May 2025," attributed "per Cheryl Chan,
+        # Hawaii County, 5/19/25") gave a conflicting meaning for code 0:
+        # "Not applicable; PittCode is a tax class code, parcels with a
+        # value of 0 for PittCode are not official taxed parcels -- they
+        # represent features such as roads, streams, coastline, etc." --
+        # rather than guess between two named, dated, county-attributed
+        # sources, this was checked directly against the raw parcel data
+        # already on disk. Every one of the 1,303 Hawai'i County parcels
+        # with pittcode=0 has $0 land value, $0 building value, $0
+        # exemption, majorowner="other" (not a private owner), and a TMK
+        # parcel number ending in 999 or 666 (Hawai'i's placeholder
+        # suffixes for non-standard features) -- flatly incompatible with
+        # "Affordable Rental Housing," which would carry real assessed
+        # structure value, and an exact match for niparcels.pdf's
+        # description. The original ArcGIS item description's "Affordable
+        # Rental Housing" claim for code 0 appears to be wrong (stale or
+        # mislabeled), not the data. Code 0 is now excluded.
+        # SUPERSEDED, 2026-10-26 (kept for history): "CONFIRMED... against
+        # Hawai'i County's own authoritative source -- the item description
+        # on the county's official ArcGIS layer... 'For tax rate purposes
+        # in Hawai'i County, a PITT Code of 0 is used for Affordable Rental
+        # Housing.' This replaces the earlier 'unconfirmed working
+        # hypothesis' flag... 0 is NOT a sentinel/unclassified code as
+        # previously assumed -- it specifically means Affordable Rental
+        # Housing, itself a residential use, so it's now included below."
+        # This turned out to be based on a wrong secondary description; see
+        # the correction above. 100=Residential, 200=Apartment,
+        # 900=Homeowner remain confirmed and unchanged (999, multiple codes
+        # for a single TMK, stays excluded -- genuinely ambiguous, not
+        # residential-specific).
+        "existing_residential_taxclasses": {100, 200, 900},
         # Hawaii County's pittcode scheme makes no owner-occupied /
         # non-owner-occupied distinction (same situation as Honolulu) --
         # the raw "homeowner" Y/N field exists but has not been confirmed
