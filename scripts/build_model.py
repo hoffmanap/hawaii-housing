@@ -264,15 +264,34 @@ COUNTY_CONFIG = {
         "zoning_field": "zone_dist",
         "taxclass_field": "pittcode",
         "lot_area_field": "gisacres",
-        # Same unconfirmed pittcode x100 hypothesis as Hawaii County above
-        # (same raw field, same apparent scheme) -- value-count
-        # distribution inspected 2026-10-24: 900 (23,727), 100 (12,896),
-        # 500 (7,156), 1200 (2,646), 600 (1,281), 300 (1,045), 400 (923),
-        # 1100 (467), 999 (465), 700 (209), 200 (209), 1000 (136), 0 (79),
-        # 666 (6). Codes above 900 (1000/1100/1200) are not part of the
-        # documented 1-9 base scheme and are NOT included below -- treated
-        # as unknown/unclassified rather than guessed at, consistent with
-        # this project's standard for undocumented codes.
+        # UPDATED 2026-12-14: this was treated as "same unconfirmed pittcode
+        # x100 hypothesis as Hawaii County above" -- but a real, cited
+        # source (Maui County Code Sec. 3.48.305, "Classification of real
+        # property," user-supplied) shows that assumption is probably WRONG
+        # in its specifics, not just unconfirmed. Maui's real classification
+        # scheme has 12 categories -- (1) Owner-occupied, (2) Non-owner-
+        # occupied, (3) Apartment, (4) Hotel and resort, (5) Time share,
+        # (6) TVR-STRH, (7) Agricultural, (8) Conservation, (9) Commercial,
+        # (10) Industrial, (11) Commercialized residential, (12) Long-term
+        # rental -- structurally different from Hawai'i County's confirmed
+        # scheme, which has NO owner-occupied/non-owner-occupied split and
+        # no Time Share/TVR-STRH/Commercialized Residential/Long-Term Rental
+        # categories at all. The ordinance text enumerates these 12 classes
+        # by NAME, not by the numeric PITT code the GIS `pittcode` field
+        # actually stores, so this does not hand us a corrected crosswalk --
+        # it only tells us Hawai'i County's numeric key should not be reused
+        # here. Value-count distribution inspected 2026-10-24: 900 (23,727),
+        # 100 (12,896), 500 (7,156), 1200 (2,646), 600 (1,281), 300 (1,045),
+        # 400 (923), 1100 (467), 999 (465), 700 (209), 200 (209), 1000
+        # (136), 0 (79), 666 (6). The three codes above 900 (1000/1100/1200)
+        # most plausibly correspond to three of Maui's real extra categories
+        # (Time Share/TVR-STRH/Commercialized Residential/Long-Term Rental)
+        # rather than being noise -- but which numeric code is which
+        # category is still not confirmed, so they remain excluded below
+        # rather than guessed at. Finding Maui County's own authoritative
+        # PITT-code-to-number table (the equivalent of the ArcGIS item
+        # description that resolved this for Hawai'i County) is the real
+        # next step, not yet done.
         "existing_residential_taxclasses": {100, 200, 900},
         "owner_occupied_taxclasses": None,
         # CONFIRMED 2026-10-24 via direct WebFetch of Maui County
