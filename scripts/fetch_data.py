@@ -1257,10 +1257,22 @@ def main() -> None:
         print(f"  {count} records -> {out_path}")
 
     if args.layer in ("zillow_county_timeseries", "all"):
-        out_path = RAW_DIR / "zillow_kauai_county_timeseries.csv"
-        print("Fetching zillow_county_timeseries for Kauai County...")
-        count = fetch_zillow_county_timeseries("Kauai County", out_path)
-        print(f"  {count} rows -> {out_path}")
+        # FIXED 2026-12-15: this used to only ever fetch Kauai, even though
+        # fetch_zillow_county_timeseries() itself is fully general (any
+        # Zillow RegionName). That silently left Honolulu, Hawai'i County,
+        # and Maui with NO rent/value history at all for the dashboard's
+        # "over time" chart -- discovered when the live dashboard showed
+        # zero data points for those three counties' ZORI lines.
+        for county_slug, zillow_name in (
+            ("kauai", "Kauai County"),
+            ("honolulu", "Honolulu County"),
+            ("hawaii", "Hawaii County"),
+            ("maui", "Maui County"),
+        ):
+            out_path = RAW_DIR / f"zillow_{county_slug}_county_timeseries.csv"
+            print(f"Fetching zillow_county_timeseries for {zillow_name}...")
+            count = fetch_zillow_county_timeseries(zillow_name, out_path)
+            print(f"  {count} rows -> {out_path}")
 
     if args.layer not in ("building_footprints", "census_tracts", "census_places", "zillow_county_timeseries"):
         targets = LAYERS if args.layer == "all" else {args.layer: LAYERS[args.layer]}
