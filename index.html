@@ -1572,23 +1572,20 @@ required_income = (monthly_PI × 12) / 30%
 pct_households_affording = share of the tract's real B19001 brackets with income ≥ required_income
                             (linear interpolation within whichever bracket the threshold falls inside)
 affordability_adjusted_units = feasibility_adjusted_units × (pct_households_affording / 100)</pre>
-        <p><strong>Impact on the numbers — the headline finding:</strong> <mark class="pink">0% of Kauai
-        households clear the required-income bar in every single tract</mark> for the ADU/Missing Middle
-        for-sale product — 108.2 feasibility-adjusted ADU units and 2,899.1 Missing Middle units both
-        collapse to 0 affordability-constrained units countywide. The tracts where a project is feasible to
-        build (high enough comps to cover cost + profit) are disproportionately Kauai's expensive tracts
+        <p><strong>Impact on the numbers — the headline finding:</strong> for the <strong>12 of Kaua'i's 17
+        tracts</strong> (and 38 of Honolulu's 321) where the <strong>for-sale</strong> pro forma wins on
+        feasibility, <mark class="pink">0% of households clear the required-income bar</mark> for the
+        ADU/Missing Middle for-sale product. Those tracts are disproportionately Kauai's expensive tracts
         (Princeville/Hanalei North Shore) — $1.9M+ required sale prices, $400K+ required household income,
         which essentially no Kauai household has; the lower-priced tracts fail feasibility in the first
-        place. There is essentially no overlap between "a developer could profitably build this" and "a
-        Kauai household could afford to buy it," as currently modeled. The Existing Conditions "Household
-        income & the affordability gap" chart is this same math run in the other direction, against the
-        real sales comps directly.</p>
-        <p><strong>Update (2026-10-15, next day's work):</strong> this is now specifically the result for
-        whichever tracts the <strong>for-sale</strong> pro forma wins on feasibility (12 of Kauai's 17
-        tracts; 38 of Honolulu's 288). Tracts where the <strong>rental</strong> pro forma wins instead route
-        through the real ACS B25118 renter-household income distribution, not this one — and that's where
-        almost all of this project's real, nonzero affordability finding comes from (Kauai: 5.3 of 108.2
-        ADU units, 32.8 of 2,899.1 Missing Middle units; Honolulu's split is a genuine mix of both tenures).
+        place, so there is essentially no overlap between "a developer could profitably build this" and "a
+        Kauai household could afford to buy it" on the for-sale side. Tracts where the <strong>rental</strong>
+        pro forma wins instead route through the real ACS B25118 renter-household income distribution, not
+        this for-sale one — and that's where this project's real, nonzero affordability finding comes from:
+        of 108.2 feasibility-adjusted ADU units and 2,899.1 Missing Middle units countywide, <strong>5.3 ADU
+        units and 32.8 Missing Middle units</strong> clear the affordability gate (Honolulu's split is a
+        genuine mix of both tenures). The Existing Conditions "Household income & the affordability gap"
+        chart is this same math run in the other direction, against the real sales comps directly.
         See <a href="docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions</a> for the full
         dual-tenure mechanism and figures by reform.</p>
       </div>
@@ -1635,13 +1632,13 @@ affordability_adjusted_units = feasibility_adjusted_units × (pct_households_aff
       <div style="grid-column:1/-1;">
         <h3>Known limitations</h3>
         <ul style="font-size:13.5px;line-height:1.6;">
-          <li>Kauai only, so far — Oahu, Maui, and Hawai'i County are scaffolded in the UI but have no real data yet.</li>
+          <li>All four counties now have real, sourced data behind every reform scenario (ADU, Missing Middle, Parking Requirement Reduction, and Transit-Oriented Density) — see "Where the data stands" above for exactly what each county's figures are built from.</li>
           <li>The affordability gate's mortgage calculation is principal-and-interest only — it excludes property tax, insurance, and HOA/CPR fees, so the true required income is understated, not overstated.</li>
           <li>Feasibility's revenue side scales comps-implied price one-sidedly; it is a stated simplification, not a full market-clearing model.</li>
-          <li>Zillow publishes no ZIP-level rent data for Kauai — only one countywide ZORI figure exists, so the rent chart necessarily mixes tract-level ACS medians with a single countywide line.</li>
-          <li>The "over time" sales trend is 17 real months (Feb 2025–Jun 2026) — real transactions, but still shorter than ZORI's own 2015+ history.</li>
-          <li>The TOD scenario's eligibility footprint (over half the county) produces an implausible unit count at every density mechanism tried so far — presented deliberately unresolved, not papered over.</li>
-          <li>The 6.3% absorption rate is a statewide permit-to-stock proxy, not a measured redevelopment rate for reform-eligible parcels specifically.</li>
+          <li>Zillow publishes no ZIP-level rent data for Kaua'i — only one countywide ZORI figure exists, so the rent chart necessarily mixes tract-level ACS medians with a single countywide line.</li>
+          <li>The "over time" sales trend is real but still shorter than ZORI's own 2015+ history for every county (Kaua'i: 17 months; Honolulu: 20; Hawai'i County: 25; Maui: 30).</li>
+          <li>Every county's Transit-Oriented Density figure uses the same statewide statute mechanism, which is known to overstate capacity relative to the real-rezoning alternative Honolulu uses for its own ranking — see <a href="docs/POLICY_SCENARIO_COMPARISON.md" target="_blank">Policy Scenario Comparison</a> for why it's excluded from the cross-county ranking there.</li>
+          <li>The default absorption rate is a real, county-specific permit-to-stock benchmark (ranging 5.0%–11.0% by county), not a single statewide number — but it is still a proxy, not a measured redevelopment rate for reform-eligible parcels specifically.</li>
         </ul>
         <p>Full detail: <a href="docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions Overview</a> §Limitations and Known Edge Cases.</p>
       </div>
