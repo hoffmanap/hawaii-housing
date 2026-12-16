@@ -118,7 +118,7 @@ def build_kauai_features() -> tuple[list, dict]:
     affordability gates), still the only county with all four reform
     scenarios wired up."""
     bm.build_county("kauai")
-    default_absorption_rate = bm.absorption_rate_benchmark_for("kauai")
+    default_absorption_rate, default_absorption_rate_source = bm.real_or_generic_adu_absorption_rate("kauai")
 
     adu_tract, _ = bm.run_adu_scenario("kauai")
     mm_tract, _ = bm.run_missing_middle_scenario("kauai")
@@ -304,6 +304,7 @@ def build_kauai_features() -> tuple[list, dict]:
 
     metadata = {
         "default_absorption_rate": default_absorption_rate,
+        "default_absorption_rate_source": default_absorption_rate_source,
         "tod_density_mechanism_note": bm.TOD_DENSITY_SOURCE_NOTE,
         "tod_bus_transit_stop_note": tod_meta.get("major_transit_stop_definition"),
         "tod_modes_available": ["bus"],  # Kauai has no rail -- see TOD_TRANSIT_MODES_BY_COUNTY
@@ -419,7 +420,7 @@ def build_honolulu_features() -> tuple[list, dict]:
     acs = pd.read_csv(acs_path, dtype={"GEOID": str})
 
     bm.build_county("honolulu")
-    default_absorption_rate = bm.absorption_rate_benchmark_for("honolulu")
+    default_absorption_rate, default_absorption_rate_source = bm.real_or_generic_adu_absorption_rate("honolulu")
     adu_tract, _ = bm.run_adu_scenario("honolulu")
     mm_tract, _ = bm.run_missing_middle_scenario("honolulu")
     # BASELINE scenario, added 2026-10-16 -- see the matching Kauai
@@ -659,6 +660,7 @@ def build_honolulu_features() -> tuple[list, dict]:
         "countywide_sales_median_price_per_sqft": countywide_median_price_per_sqft,
         "countywide_sales_count_2026": countywide_sales_count,
         "default_absorption_rate": default_absorption_rate,
+        "default_absorption_rate_source": default_absorption_rate_source,
         "tod_density_mechanism_note": bm.TOD_DENSITY_SOURCE_NOTE,
         "tod_bus_transit_stop_note": tod_bus_meta.get("major_transit_stop_definition"),
         "tod_rail_transit_stop_note": tod_rail_meta.get("major_transit_stop_definition"),
@@ -765,7 +767,7 @@ def build_light_county_features(county: str) -> tuple[list, dict]:
     that tab to pick these two up).
     """
     bm.build_county(county)
-    default_absorption_rate = bm.absorption_rate_benchmark_for(county)
+    default_absorption_rate, default_absorption_rate_source = bm.real_or_generic_adu_absorption_rate(county)
 
     adu_tract, _ = bm.run_adu_scenario(county)
     mm_tract, _ = bm.run_missing_middle_scenario(county)
@@ -889,6 +891,7 @@ def build_light_county_features(county: str) -> tuple[list, dict]:
 
     metadata = {
         "default_absorption_rate": default_absorption_rate,
+        "default_absorption_rate_source": default_absorption_rate_source,
         "absorption_rate_benchmark_detail": bm.absorption_rate_benchmark_detail(county),
         "mm_baseline_capacity_estimated_units_total": round(mm_baseline_tract["baseline_capacity_estimated_units"].sum(), 1),
         "existing_conditions_summary": {
@@ -954,7 +957,7 @@ def build_gated_county_features(county: str) -> tuple[list, dict]:
     neither county's bus network is an adopted LPA project.
     """
     bm.build_county(county)
-    default_absorption_rate = bm.absorption_rate_benchmark_for(county)
+    default_absorption_rate, default_absorption_rate_source = bm.real_or_generic_adu_absorption_rate(county)
 
     adu_tract, _ = bm.run_adu_scenario(county)
     mm_tract, _ = bm.run_missing_middle_scenario(county)
@@ -1114,6 +1117,7 @@ def build_gated_county_features(county: str) -> tuple[list, dict]:
 
     metadata = {
         "default_absorption_rate": default_absorption_rate,
+        "default_absorption_rate_source": default_absorption_rate_source,
         "absorption_rate_benchmark_detail": bm.absorption_rate_benchmark_detail(county),
         "affordability_mortgage_rate": bm.HAWAII_MORTGAGE_RATE_30YR_FIXED,
         "affordability_down_payment_pct": bm.HAWAII_MORTGAGE_DOWN_PAYMENT_PCT,
@@ -1191,6 +1195,8 @@ def main() -> None:
             "countywide_sales_median_price_per_sqft": kauai_meta.get("countywide_sales_median_price_per_sqft"),
             "countywide_sales_count_2026": kauai_meta.get("countywide_sales_count_2026"),
             "parking_reform_context": kauai_meta.get("parking_reform_context"),
+            "default_absorption_rate": kauai_meta.get("default_absorption_rate"),
+            "default_absorption_rate_source": kauai_meta.get("default_absorption_rate_source"),
             "absorption_rate_benchmark_detail": kauai_meta.get("absorption_rate_benchmark_detail"),
             "existing_conditions_summary": kauai_meta.get("existing_conditions_summary"),
             "mm_baseline_capacity_estimated_units_total": kauai_meta.get("mm_baseline_capacity_estimated_units_total"),

@@ -869,15 +869,20 @@ def maui_real_adu_absorption_rate() -> dict:
         "absorption_rate": decade_equivalent_pct / 100.0,
         "generic_benchmark_pct_for_comparison": round(absorption_rate_benchmark_for("maui") * 100.0, 1),
         "caveats": (
-            "Extrapolated (avg monthly rate x 12) from 30 months spanning 3 calendar years "
-            "(10 of 12 months of 2024, all of 2025 except February, plus January-September "
-            "2026 -- the missing months are excluded due to unrecoverable broken source-PDF "
-            "text layers, not estimated), not averaged complete-year totals like Honolulu's "
-            "equivalent calibration; and is_likely_adu is a free-text keyword match on the "
-            "permit description, not an authoritative permit-type field, so the true rate is "
-            "likely higher than this. 2026 includes active post-Lahaina-fire ADU rebuild "
-            "permitting, now balanced against two mostly pre-rebuild-wave years (2024 and most "
-            "of 2025) in this average."
+            "Extrapolated (avg monthly rate x 12) from 31 months spanning 3 calendar years "
+            "(9 of 12 months of 2024, 11 of 12 months of 2025, 11 of 11 published months of "
+            "2026 -- the missing months, 2024-07/08/11 and 2025-02, are excluded due to "
+            "unrecoverable broken source-PDF text layers, not estimated), not averaged "
+            "complete-year totals like Honolulu's equivalent calibration; and is_likely_adu "
+            "is a free-text keyword match on the permit description, not an authoritative "
+            "permit-type field, so the true rate is likely higher than this. 2026 includes "
+            "active post-Lahaina-fire ADU rebuild permitting, now balanced against roughly "
+            "two pre-rebuild-wave years (2024 and most of 2025) in this average. The "
+            "eligible-parcel denominator reflects Maui's current (2026-12-15) pittcode scheme, "
+            "including the Short Term Rental/Long Term Rental/Commercialized Residential "
+            "parcels added that day -- this rate will read slightly lower than an earlier "
+            "8.3%/8.5% figure computed before that denominator grew, which is expected: the "
+            "numerator (observed ADU permits) didn't change, only the eligible-parcel count."
         ),
         "source": (
             "Maui County DSA 'Building Permits Issued' monthly reports "
@@ -885,6 +890,29 @@ def maui_real_adu_absorption_rate() -> dict:
             "process_maui_permit_reports.py"
         ),
     }
+
+
+def real_or_generic_adu_absorption_rate(county: str) -> tuple[float, str]:
+    """
+    The single source of truth for which ADU absorption rate a county
+    should use by default -- shared by run_adu_scenario() (the report/
+    CLI path) and build_dashboard_data.py (the interactive-tool path),
+    so the two can never silently diverge the way they did until
+    2026-12-16 (the live dashboard's Scenario Explorer was applying
+    Kaua'i's generic 6.3% benchmark to every county's gross capacity,
+    including Honolulu and Maui, which each have a real, permit-
+    calibrated rate that only ever reached the written reports, not
+    the interactive tool itself -- see docs/DATA_PROVENANCE.md).
+
+    Returns (rate, source_label). source_label is one of
+    "honolulu_real_adu_permits", "maui_real_adu_permits", or
+    "county_generic_benchmark".
+    """
+    if county == "honolulu" and (RAW_DIR / "honolulu_adu_permits.json").exists():
+        return honolulu_real_adu_absorption_rate()["absorption_rate"], "honolulu_real_adu_permits"
+    if county == "maui" and (OUT_DIR / "maui_permits_parsed.csv").exists():
+        return maui_real_adu_absorption_rate()["absorption_rate"], "maui_real_adu_permits"
+    return absorption_rate_benchmark_for(county), "county_generic_benchmark"
 
 
 def _load_geojson(path: Path) -> gpd.GeoDataFrame:
@@ -1129,21 +1157,11 @@ def run_adu_scenario(county: str, params: ScenarioParams | None = None) -> tuple
     # permit-level dataset, so it keeps the generic benchmark. The 0 passed
     # to the lookup call inside that function prevents infinite recursion;
     # don't remove it.
-    absorption_rate_source = "county_generic_benchmark"
     if params.absorption_rate is not None:
         absorption_rate = params.absorption_rate
-    elif county == "honolulu" and (RAW_DIR / "honolulu_adu_permits.json").exists():
-        absorption_rate = honolulu_real_adu_absorption_rate()["absorption_rate"]
-        absorption_rate_source = "honolulu_real_adu_permits"
-    elif county == "maui" and (OUT_DIR / "maui_permits_parsed.csv").exists():
-        # Weaker basis than Honolulu's (30 months spanning 3 calendar years,
-        # free-text ADU identification -- see maui_real_adu_absorption_rate()'s docstring)
-        # but real, and a meaningfully better-grounded number than the
-        # generic all-housing county benchmark for this one scenario.
-        absorption_rate = maui_real_adu_absorption_rate()["absorption_rate"]
-        absorption_rate_source = "maui_real_adu_permits"
+        absorption_rate_source = "user_override"
     else:
-        absorption_rate = absorption_rate_benchmark_for(county)
+        absorption_rate, absorption_rate_source = real_or_generic_adu_absorption_rate(county)
 
     cfg = COUNTY_CONFIG[county]
     # Each county's own confirmed default, not one figure applied
