@@ -40,7 +40,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).parent))
 import build_model as bm
 
-SALES_DIR = Path(__file__).parent.parent / "data" / "raw" / "sales_exports"
+SALES_DIR = Path(__file__).parent.parent / "data" / "raw" / "sales_exports" / "honolulu"
 OUT_PATH = Path(__file__).parent.parent / "data" / "processed" / "honolulu_sales_joined.csv"
 
 
@@ -54,7 +54,11 @@ def _read_export(path: Path) -> pd.DataFrame:
 
 
 def load_honolulu_sales() -> pd.DataFrame:
-    files = sorted(glob.glob(str(SALES_DIR / "honolulu_sales_20*.xlsx")))
+    # Relaxed 2026-12-15, same reasoning as Kauai's load_kauai_sales():
+    # a dedicated honolulu/ subfolder with a bare "*.xlsx" glob, matching
+    # Maui/Hawai'i County's pattern -- content is validated by column
+    # names, not filename.
+    files = sorted(glob.glob(str(SALES_DIR / "*.xlsx")))
     if not files:
         raise RuntimeError(
             f"No Honolulu sales exports found in {SALES_DIR} -- these are manually pulled "

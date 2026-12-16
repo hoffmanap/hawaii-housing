@@ -39,7 +39,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).parent))
 import build_model as bm
 
-SALES_DIR = Path(__file__).parent.parent / "data" / "raw" / "sales_exports"
+SALES_DIR = Path(__file__).parent.parent / "data" / "raw" / "sales_exports" / "kauai"
 OUT_PATH = Path(__file__).parent.parent / "data" / "processed" / "kauai_sales_2026_joined.csv"
 
 
@@ -53,7 +53,13 @@ def _read_export(path: Path) -> pd.DataFrame:
 
 
 def load_kauai_sales() -> pd.DataFrame:
-    files = sorted(glob.glob(str(SALES_DIR / "kauai_sales_20*.xlsx")))
+    # Relaxed 2026-12-15 to a bare "*.xlsx" glob inside a dedicated kauai/
+    # subfolder, matching the pattern already proven for Maui/Hawai'i
+    # County -- content is validated by column names, not filename, and
+    # the county portal's own export filenames (e.g.
+    # "KauaiCountyHI-20261015-<uuid>.xlsx") never matched the old
+    # "kauai_sales_20*.xlsx" pattern anyway.
+    files = sorted(glob.glob(str(SALES_DIR / "*.xlsx")))
     if not files:
         raise RuntimeError(
             f"No Kauai sales exports found in {SALES_DIR} -- these are manually pulled from "
