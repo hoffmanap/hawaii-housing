@@ -556,15 +556,16 @@
   <h2 style="margin-top:12px;margin-bottom:6px;">Housing units created, by reform <span style="font-weight:normal;font-size:11.5px;color:var(--muted);">(click a card to check or uncheck it on the map)</span></h2>
   <div class="stat-grid" id="reform-compare-grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:4px;"></div>
   <details style="font-size:11px;color:var(--muted);">
-    <summary style="cursor:pointer;font-weight:600;">Why the combined card isn't just the other four added up</summary>
+    <summary style="cursor:pointer;font-weight:600;">Why the combined card isn't just the other three added up</summary>
     <p style="margin:6px 0 0;">
       Each reform's own total is under the current view, absorption rate, fee setting, and county
-      selection. The combined card sums whichever reforms are checked above, but <b>that's not a
-      recommendation to stack them</b>: ADU, Missing Middle, and TOD all test the same parcels against a
+      selection. The combined card sums whichever of ADU, Missing Middle, and TOD are checked above, but
+      <b>that's not a recommendation to stack them</b>: all three test the same parcels against a
       different zoning rule, so adding their totals counts a parcel twice or three times if it qualifies
       under more than one. Think of it as a ceiling, what this model's reforms could add up to if every
       parcel got its single best option, not a forecast. Parking Requirement Reduction doesn't add units
-      on its own (see the note below), so it's never part of the combined total.
+      on its own (see the note below), so it's never part of the combined total — of the four cards
+      shown, only three ever feed it.
     </p>
   </details>
 </div>
@@ -582,10 +583,12 @@
         <span>$0 (full waiver)</span><span id="fee-value">$50,000</span><span>$75,000</span>
       </div>
       <p style="font-size:11.5px;color:var(--muted);margin:4px 0 0;">
-        Checking the box waives the fee entirely ($0) right away; drag the slider to test a partial
-        reduction instead. <b>This directly moves the "Feasible to build" number in the funnel
-        above</b> — a lower fee makes more marginal parcels pencil out, so a reform's own feasibility
-        gap can shrink without changing any zoning assumption.
+        Check the box to turn this reform on — it snaps to a full waiver ($0) right away, and the
+        slider unlocks so you can drag it to test a partial reduction instead (the slider stays
+        disabled until the box is checked, so there's always one explicit on/off switch). <b>This
+        directly moves the "Feasible to build" number in the funnel above</b> — a lower fee makes more
+        marginal parcels pencil out, so a reform's own feasibility gap can shrink without changing any
+        zoning assumption.
       </p>
       <details style="font-size:11px;color:var(--muted);margin:2px 0 0;">
         <summary style="cursor:pointer;font-weight:600;">Where the $50,000 baseline and the $75,000 range come from</summary>
@@ -716,7 +719,9 @@
 
   <div id="map-panel-cell">
     <div class="panel" id="map-panel">
-      <h2>Tract map <span style="font-weight:normal;font-size:11px;color:var(--muted);">(mix and match &mdash; checked reforms sum together)</span></h2>
+      <h2>Tract map <span style="font-weight:normal;font-size:11px;color:var(--muted);">(mix and match &mdash; checked reforms sum together)</span>
+        <button type="button" id="map-reset-view-btn" style="float:right;font-size:11px;font-weight:600;padding:2px 8px;cursor:pointer;">Reset view</button>
+      </h2>
       <div class="map-scenario-row" id="map-scenario-row">
         <button type="button" class="map-scenario-btn" data-key="adu">ADU</button>
         <button type="button" class="map-scenario-btn" data-key="mm">Missing Middle</button>
@@ -1699,6 +1704,28 @@ function syncStickyMapOffset() {
   const hp = document.getElementById("headline-panel");
   const mapCell = document.getElementById("map-panel-cell");
   if (!hp || !mapCell) return;
+  // The sticky-three-column layout (and the position:sticky CSS that
+  // makes a `top`/`maxHeight` inline style mean anything) only applies
+  // above the 1100px breakpoint -- see the @media(min-width:1101px)
+  // rule above. Below it, .layout stacks into one column and each
+  // panel should just flow normally. Without this guard, a maxHeight
+  // set here at a wide viewport stuck around as an inline style after
+  // resizing narrow, where `overflow-y:auto` no longer applies (it's
+  // scoped to the same desktop-only media query) -- so the box stayed
+  // clipped to that old height while its content spilled out with
+  // default overflow:visible, visually sitting on top of whatever
+  // panel came next in the stacked mobile layout. Direct bug report:
+  // "View / absorption / transit controls are covered by the map
+  // card" at narrow widths. Clearing all three inline styles below the
+  // breakpoint fixes it -- each panel just takes its natural height.
+  if (!window.matchMedia("(min-width: 1101px)").matches) {
+    [mapCell, document.getElementById("controls"), document.getElementById("scenario-chart-panel")].forEach(el => {
+      if (!el) return;
+      el.style.top = "";
+      el.style.maxHeight = "";
+    });
+    return;
+  }
   const hpVisible = hp.style.display !== "none" && hp.offsetParent !== null;
   const top = (hpVisible ? hp.getBoundingClientRect().height : 0) + 12;
   // All three Scenario Explorer columns get the same sticky top offset.
@@ -1912,7 +1939,12 @@ async function init() {
     render();
   });
 
-  map = L.map("map", { zoomControl: true, attributionControl: false }).setView([STATEWIDE_MAP_VIEW[0], STATEWIDE_MAP_VIEW[1]], STATEWIDE_MAP_VIEW[2]);
+  // maxBounds keeps a scroll-to-zoom-out or an accidental drag from
+  // panning all the way out to the Line Islands with nothing to look
+  // at and no way back -- a loose box around the real Hawaiian island
+  // chain (not a tight one, so every county's own fitBounds still has
+  // room to work). "Reset view" above is the other half of this fix.
+  map = L.map("map", { zoomControl: true, attributionControl: false, maxBounds: [[15.5, -163.5], [25.5, -152.5]], maxBoundsViscosity: 0.8 }).setView([STATEWIDE_MAP_VIEW[0], STATEWIDE_MAP_VIEW[1]], STATEWIDE_MAP_VIEW[2]);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 18,
     attribution: "&copy; OpenStreetMap contributors"
@@ -2006,6 +2038,18 @@ async function init() {
       if (!activeUnitScenarios().length) state.view = "raw"; // no feasibility-adjusted number with nothing selected
       render();
     });
+  });
+  // "Reset view" -- direct fix for "scrolling over the map pans it away
+  // with no way back." Re-fits to whatever counties are currently
+  // selected (same bounds the map auto-fits to on load/county change),
+  // not a hardcoded statewide view, so it stays correct for a single-
+  // county selection too.
+  document.getElementById("map-reset-view-btn").addEventListener("click", () => {
+    if (window.__geoLayer && map) {
+      map.fitBounds(window.__geoLayer.getBounds().pad(0.04), { animate: false });
+    } else {
+      map.setView([STATEWIDE_MAP_VIEW[0], STATEWIDE_MAP_VIEW[1]], STATEWIDE_MAP_VIEW[2]);
+    }
   });
   document.querySelectorAll('input[name="scenario-county"]').forEach(el => {
     el.addEventListener("change", () => {
