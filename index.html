@@ -352,7 +352,7 @@
   /* Scales down with the column instead of wrapping mid-digit and
      spilling past the box border, per direct feedback ("make sure
      the text actually fits WITHIN the box"). */
-  .funnel-value { font-size: clamp(18px, 7cqi, 26px); font-weight: 700; font-family: "Archivo Black", sans-serif; line-height: 1.15; overflow-wrap: anywhere; }
+  .funnel-value { font-size: clamp(12px, 7cqi, 26px); font-weight: 700; font-family: "Archivo Black", sans-serif; line-height: 1.15; overflow-wrap: anywhere; white-space: nowrap; }
   .funnel-label { font-size: 12px; font-weight: 650; color: var(--ink); margin-top: 1px; }
   /* The explanatory sentence is now a <details> so each step can stay
      compact by default (all three + the map fit on screen together)
@@ -547,8 +547,9 @@
       <fieldset id="reform-include-fieldset" style="display:flex;gap:10px;">
         <label class="opt"><input type="checkbox" name="reform-include" value="adu" checked> ADU</label>
         <label class="opt"><input type="checkbox" name="reform-include" value="mm" checked> Missing Middle</label>
-        <label class="opt"><input type="checkbox" name="reform-include" value="tod" checked> TOD</label>
+        <label class="opt"><input type="checkbox" name="reform-include" value="tod"> TOD</label>
       </fieldset>
+      <p style="font-size:11px;color:var(--muted);margin:6px 0 0;">TOD starts unchecked: its statewide-statute gross capacity runs into the millions and is never absorption-scaled (see the Methodology tab) &mdash; check it to add it in, but the ADU + Missing Middle total is the more comparable default.</p>
     </div>
   </div>
 
@@ -573,6 +574,32 @@
   <div class="panel" id="controls">
     <h2 style="margin-top:0;">Totals, selected counties</h2>
     <div class="stat-grid" id="stat-grid"></div>
+
+    <div style="background:#fdf2e3;border:1.5px solid var(--ink);border-radius:4px;padding:10px 12px;margin-bottom:14px;">
+      <h2 style="margin:0 0 6px;font-size:15px;">Development fee reduction <label style="font-weight:normal;font-size:12.5px;"><input type="checkbox" id="fee-toggle"> waive it</label></h2>
+      <input type="range" id="fee-slider" min="0" max="75000" step="1000" value="50000" style="width:100%" disabled>
+      <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);">
+        <span>$0 (full waiver)</span><span id="fee-value">$50,000</span><span>$75,000</span>
+      </div>
+      <p style="font-size:11.5px;color:var(--muted);margin:4px 0 0;">
+        Checking the box waives the fee entirely ($0) right away; drag the slider to test a partial
+        reduction instead. <b>This directly moves the "Feasible to build" number in the funnel
+        above</b> — a lower fee makes more marginal parcels pencil out, so a reform's own feasibility
+        gap can shrink without changing any zoning assumption.
+      </p>
+      <details style="font-size:11px;color:var(--muted);margin:2px 0 0;">
+        <summary style="cursor:pointer;font-weight:600;">Where the $50,000 baseline and the $75,000 range come from</summary>
+        <p style="margin:6px 0 0;">
+          Savings flow dollar-for-dollar into the feasibility pro forma's excess value. $50,000 is the
+          Challenge's standardized baseline fee (box unchecked = this, unchanged). The $0-$75,000 range
+          is bounded by Honolulu DPP's own published per-unit fee stack: wastewater ($6,616), water
+          ($4,200-$8,000), building permit (about $2,200), and park dedication in lieu ($24,000-$57,000),
+          roughly $37,000-$74,000 combined, not left open-ended. No published Kaua'i-specific fee
+          schedule was found; this is the best available statewide bound. See
+          <a href="docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions</a>.
+        </p>
+      </details>
+    </div>
 
     <h2>View</h2>
     <div class="toggle-row" id="view-toggle">
@@ -615,36 +642,15 @@
       </p>
     </div>
 
-    <h2 style="margin-top:18px;">Development fee reduction <label style="font-weight:normal;font-size:12.5px;"><input type="checkbox" id="fee-toggle"> waive it</label></h2>
-    <input type="range" id="fee-slider" min="0" max="75000" step="1000" value="50000" style="width:100%" disabled>
-    <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);">
-      <span>$0 (full waiver)</span><span id="fee-value">$50,000</span><span>$75,000</span>
-    </div>
-    <p style="font-size:11.5px;color:var(--muted);margin:4px 0 0;">
-      Checking the box waives the fee entirely ($0) right away; drag the slider to test a partial
-      reduction instead.
-    </p>
-    <details style="font-size:11px;color:var(--muted);margin:2px 0 0;">
-      <summary style="cursor:pointer;font-weight:600;">Where the $50,000 baseline and the $75,000 range come from</summary>
-      <p style="margin:6px 0 0;">
-        Savings flow dollar-for-dollar into the feasibility pro forma's excess value. $50,000 is the
-        Challenge's standardized baseline fee (box unchecked = this, unchanged). The $0-$75,000 range
-        is bounded by Honolulu DPP's own published per-unit fee stack: wastewater ($6,616), water
-        ($4,200-$8,000), building permit (about $2,200), and park dedication in lieu ($24,000-$57,000),
-        roughly $37,000-$74,000 combined, not left open-ended. No published Kaua'i-specific fee
-        schedule was found; this is the best available statewide bound. See
-        <a href="docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions</a>.
-      </p>
-    </details>
-
     <div class="note" id="parking-note" style="display:none;">
-      <b><mark class="pink short">Units this policy enables: 0.</mark></b> Dropping the parking requirement
-      doesn't change which parcels qualify for an ADU or how many units they can hold. Every county
+      <b><mark class="pink short">This reform is measured in land freed up, not units — by design, not a gap.</mark></b>
+      Dropping the parking requirement doesn't change which parcels qualify for an ADU or how many
+      units they can hold, so it correctly shows <b>0 additional units</b> in this model. Every county
       already requires only 1 or 2 spaces per ADU (Kaua'i, Honolulu, and Maui require 1; Hawai'i
-      County requires 2), and removing that requirement doesn't unlock any new unit count in this
-      model. That matches what a <a href="https://doi.org/10.1177/0739456X251343047" target="_blank">2025 study of nine U.S. cities that removed parking minimums</a>
+      County requires 2), and removing that requirement doesn't unlock any new unit count here. That
+      matches what a <a href="https://doi.org/10.1177/0739456X251343047" target="_blank">2025 study of nine U.S. cities that removed parking minimums</a>
       found in practice: a real lever, but a small one outside dense urban markets. What the chart
-      below actually shows is different: <b>land freed up</b> by dropping the requirement (square
+      below actually shows instead: <b>land freed up</b> by dropping the requirement (square
       feet, not units), which only matters much on parcels large enough to build something bigger
       on that freed-up space. See <a href="docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions</a>
       for the full methodology.
@@ -656,7 +662,9 @@
       the state's only adopted rapid-transit project. See
       <a href="docs/POLICY_SCENARIO_COMPARISON.md" target="_blank">Policy Scenario Comparison</a>
       for the caveat that this statewide statute mechanism is known to overstate capacity in
-      every county, and is deliberately excluded from the cross-county ranking there.</p>
+      every county by &gt;190&times; relative to Honolulu's own real, adopted rezoning — its numbers
+      are shown (gross, never absorption-scaled) rather than omitted, which is also why TOD starts
+      unchecked in the combined total above.</p>
       <b>Transit-Oriented Density</b> applies a real, already-enacted state law (HB1409/Act 159,
       HRS §206E-246(j) and 226-63(d)) the same way for both modes: how many units a parcel can
       hold depends on the actual statutory tier for its distance to the nearest stop, not a
@@ -664,7 +672,12 @@
       law's base tier within half a mile of a stop. This is a real transit stop, just not one of
       the state's officially adopted rail-style projects, so it doesn't unlock the higher tier.
       <b>Rail</b> (Honolulu's Skyline, the one adopted project in the state right now) unlocks a
-      higher tier within half a mile and the highest tier within a quarter mile. Even the base
+      higher tier within half a mile and the highest tier within a quarter mile. <b>Switching to
+      Rail mode only changes Honolulu's own tier</b> — the other three counties have no rail project
+      to switch to, so their bus-tier numbers stay exactly as they were. That's why Rural Hawai'i
+      and Hilo can outrank Honolulu's places in Rail mode: it isn't that their capacity grew, it's
+      that nothing changed for them while the comparison itself (now Honolulu vs. everyone else's
+      unchanged bus-tier footprint) did. Even the base
       bus tier, applied to every parcel within half a mile of a stop across a dense network,
       adds up to a very large number. Real programs in Hawai'i apply these rules to small,
       specific station-area zones, not every block near a bus stop. This tool shows what the
@@ -724,7 +737,7 @@
       <p class="chart-deck" id="barchart-deck"></p>
     </div>
     <canvas id="barChart" height="220"></canvas>
-    <p style="font-size:11px;color:var(--muted);margin:6px 0 0;">Chart shows the top 10; the full list is below — click a row to find it on the map, click <b>Feasible?</b> for what that verdict means.</p>
+    <p style="font-size:11px;color:var(--muted);margin:6px 0 0;">The full list is below — click a row to find it on the map, click <b>Feasible?</b> for what that verdict means.</p>
     <div style="max-height:380px;overflow-y:auto;border:1.5px solid var(--ink);margin-top:6px;">
       <table class="tract-table" id="tract-table" style="margin-top:0;">
         <thead style="position:sticky;top:0;background:var(--panel);z-index:1;">
@@ -1079,7 +1092,7 @@
     <div class="conditions-section" style="grid-template-columns:1fr;">
       <div style="grid-column:1/-1;">
         <div class="chart-head">
-          <p class="chart-headline">Biggest unused capacity, top 15</p>
+          <p class="chart-headline" id="capacity-chart-headline">Biggest unused capacity, top 15</p>
           <p class="chart-deck">The tracts/places carrying the most already-legal, already-unused capacity
           — how many units already exist (grey) and how much more current law alone permits on top of that
           (teal), with no reform.</p>
@@ -1637,7 +1650,7 @@ affordability_adjusted_units = feasibility_adjusted_units × (pct_households_aff
           <li>Feasibility's revenue side scales comps-implied price one-sidedly; it is a stated simplification, not a full market-clearing model.</li>
           <li>Zillow publishes no ZIP-level rent data for Kaua'i — only one countywide ZORI figure exists, so the rent chart necessarily mixes tract-level ACS medians with a single countywide line.</li>
           <li>The "over time" sales trend is real but still shorter than ZORI's own 2015+ history for every county (Kaua'i: 17 months; Honolulu: 20; Hawai'i County: 25; Maui: 30).</li>
-          <li>Every county's Transit-Oriented Density figure uses the same statewide statute mechanism, which is known to overstate capacity relative to the real-rezoning alternative Honolulu uses for its own ranking — see <a href="docs/POLICY_SCENARIO_COMPARISON.md" target="_blank">Policy Scenario Comparison</a> for why it's excluded from the cross-county ranking there.</li>
+          <li>Every county's Transit-Oriented Density figure uses the same statewide statute mechanism, which is known to overstate capacity relative to the real-rezoning alternative Honolulu uses for its own ranking — its gross-capacity figures are shown (by explicit request, since the model has already computed them) but heavily caveated rather than treated as comparable to the other reforms' already-absorption-scaled numbers: see <a href="docs/POLICY_SCENARIO_COMPARISON.md" target="_blank">Policy Scenario Comparison</a> for the full caveat, which is also why TOD starts unchecked in the Scenario Explorer's combined total above.</li>
           <li>The default absorption rate is a real, county-specific permit-to-stock benchmark (ranging 5.0%–11.0% by county), not a single statewide number — but it is still a proxy, not a measured redevelopment rate for reform-eligible parcels specifically.</li>
         </ul>
         <p>Full detail: <a href="docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions Overview</a> §Limitations and Known Edge Cases.</p>
@@ -1727,7 +1740,7 @@ let state = { view: "raw", absorptionRate: null, feeEnabled: false, feeUsd: null
   // selection. Parking is tracked separately (showParkingOnMap) since
   // its own metric is sqft, not units, and was never part of the
   // combined-units total (see run_parking_reduction_scenario()).
-  reformInclude: new Set(["adu", "mm", "tod"]), showParkingOnMap: false };
+  reformInclude: new Set(["adu", "mm"]), showParkingOnMap: false };
 const COUNTY_MAP_VIEW = { kauai: [22.0, -159.55, 10.2], honolulu: [21.47, -157.98, 10.8], hawaii: [19.6, -155.5, 9.1], maui: [20.8, -156.4, 9.6] };
 const STATEWIDE_MAP_VIEW = [21.6, -158.6, 8.3];
 // Which real transit modes each county has data for. Only Honolulu has
@@ -1960,7 +1973,7 @@ async function init() {
         setTimeout(() => {
           map.invalidateSize();
           if (pendingMapFit && geoLayer && geoLayer.getLayers().length) {
-            map.fitBounds(geoLayer.getBounds().pad(0.08), { animate: false });
+            map.fitBounds(geoLayer.getBounds().pad(0.04), { animate: false });
             pendingMapFit = false;
           }
         }, 50);
@@ -2324,7 +2337,7 @@ function render() {
   // the deferred fit once the container has a real size.
   const scenarioTabVisible = document.getElementById("scenario-tab").style.display !== "none";
   if (pendingMapFit && scenarioTabVisible && geoLayer.getLayers().length) {
-    map.fitBounds(geoLayer.getBounds().pad(0.08), { animate: false }); // no animation -- rapid checkbox toggles (e.g. unchecking two boxes in quick succession) could otherwise interrupt an in-flight pan/zoom and leave the map in a stale intermediate view
+    map.fitBounds(geoLayer.getBounds().pad(0.04), { animate: false }); // no animation -- rapid checkbox toggles (e.g. unchecking two boxes in quick succession) could otherwise interrupt an in-flight pan/zoom and leave the map in a stale intermediate view
     pendingMapFit = false;
   }
 
@@ -2566,7 +2579,10 @@ function renderBarAndTable() {
       ? `${top.name} leads, with ${fmt(top.v)} ${metricLabel.toLowerCase()}`
       : `${top.name}: ${fmt(top.v)} ${metricLabel.toLowerCase()}`;
     document.getElementById("barchart-deck").textContent =
-      `Chart shows the top 10 of ${rows.length} ${geoWord}s with a nonzero value; every one is in the scrollable list below. Current scenario/view/county.` +
+      (rows.length > 10
+        ? `Chart shows the top 10 of ${rows.length} ${geoWord}s with a nonzero value; every one is in the scrollable list below.`
+        : `Chart shows all ${rows.length} ${geoWord}${rows.length === 1 ? "" : "s"} with a nonzero value in this view.`) +
+      ` Current scenario/view/county.` +
       (feasField ? " Red bars failed the feasibility test." : "");
   } else {
     document.getElementById("barchart-headline").textContent = `No ${geoWord}s have a nonzero value in this view`;
@@ -2588,7 +2604,18 @@ function renderBarAndTable() {
     options: {
       indexAxis: "y",
       plugins: { legend: { display: false } },
-      scales: { x: { beginAtZero: true } }
+      scales: {
+        x: { beginAtZero: true },
+        y: {
+          afterFit: scale => { scale.width = Math.min(scale.width, 170); },
+          ticks: {
+            callback: function (value) {
+              const label = this.getLabelForValue(value);
+              return label && label.length > 22 ? label.slice(0, 21) + "\u2026" : label;
+            }
+          }
+        }
+      }
     }
   });
 
@@ -3071,10 +3098,13 @@ function renderConditionsTab() {
   document.getElementById("conditions-scatter-count").textContent = `${scatterRows.length} of ${scatterAllRows.length} ${isPlace ? "places" : "tracts"} shown`;
 
   // -- Built vs. zoned capacity, top 15 tracts/places by headroom --
-  const capacityRows = rows
-    .filter(r => r.existing_zoned_capacity_total != null)
+  const capacityAllRows = rows.filter(r => r.existing_zoned_capacity_total != null);
+  const capacityRows = capacityAllRows
     .sort((a, b) => (b.existing_zoned_headroom || 0) - (a.existing_zoned_headroom || 0))
     .slice(0, 15);
+  document.getElementById("capacity-chart-headline").textContent = capacityAllRows.length > 15
+    ? "Biggest unused capacity, top 15"
+    : `Biggest unused capacity (all ${capacityAllRows.length} shown)`;
   if (builtVsCapacityChart) builtVsCapacityChart.destroy();
   builtVsCapacityChart = new Chart(document.getElementById("builtVsCapacityChart").getContext("2d"), {
     type: "bar",
