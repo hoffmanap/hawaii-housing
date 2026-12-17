@@ -549,6 +549,7 @@
         <label class="opt"><input type="checkbox" name="reform-include" value="mm" checked> Missing Middle</label>
         <label class="opt"><input type="checkbox" name="reform-include" value="tod"> TOD</label>
       </fieldset>
+      <p style="font-size:11px;color:var(--muted);margin:6px 0 0;">Each county is calculated with its own real absorption rate, so totals are the sum of the four county figures in the docs and slides.</p>
       <p style="font-size:11px;color:var(--muted);margin:6px 0 0;">TOD starts unchecked: its statewide-statute gross capacity runs into the millions and is never absorption-scaled (see the Methodology tab) &mdash; check it to add it in, but the ADU + Missing Middle total is the more comparable default.</p>
     </div>
   </div>
@@ -623,7 +624,7 @@
     </details>
 
     <h2>Absorption rate <span id="absorption-value"></span></h2>
-    <input type="range" id="absorption-slider" min="1" max="20" step="0.5" style="width:100%">
+    <input type="range" id="absorption-slider" min="1" max="20" step="0.1" style="width:100%">
     <p style="font-size:11.5px;color:var(--muted);margin:4px 0 0;">
       Share of unused capacity assumed to actually get built over the model's 10-year horizon.
       The number shown is the blended average of the selected counties' real benchmarks; each county
@@ -1375,9 +1376,9 @@ additional_estimated_units_per_tract = sum(additional_unit_capacity_in_tract) ×
         <p><strong>Impact on the numbers (Kaua'i worked example — the Scenario Explorer shows statewide totals):</strong> 4,095.5 raw estimated units countywide at the absorption-rate
         default (down slightly from 4,163.8 before the buildable-area check, since it only binds on
         Kauai's smallest lots) → <strong>2,899.1 feasibility-adjusted units</strong> (29% gated out by the
-        same per-tract feasible/infeasible pattern as ADU) → <strong>0 affordability-constrained units</strong>,
-        for the same reason as ADU: the for-sale product's comps-implied price clears no Kauai household's
-        real income in any tract.</p>
+        same per-tract feasible/infeasible pattern as ADU) → <strong>32.8 affordability-constrained units</strong>:
+        in the tracts where the for-sale product wins, its comps-implied price clears no Kauai household's
+        real income, so only the tracts where the rental product wins contribute.</p>
         <p><strong>Baseline scenario (added 2026-10-16, per direct request):</strong> the number above is the
         REFORM's incremental impact. Separately, Kauai's existing zoning — with no reform at all — already
         permits an estimated <strong>1,922.8 units</strong> (30,521 gross units of unused capacity across 3,160
@@ -1948,13 +1949,18 @@ async function init() {
   // at and no way back -- a loose box around the real Hawaiian island
   // chain (not a tight one, so every county's own fitBounds still has
   // room to work). "Reset view" above is the other half of this fix.
-  map = L.map("map", { zoomControl: true, attributionControl: false, maxBounds: [[15.5, -163.5], [25.5, -152.5]], maxBoundsViscosity: 0.8 }).setView([STATEWIDE_MAP_VIEW[0], STATEWIDE_MAP_VIEW[1]], STATEWIDE_MAP_VIEW[2]);
+  map = L.map("map", { zoomControl: true, attributionControl: false, maxBounds: [[15.5, -163.5], [25.5, -152.5]], maxBoundsViscosity: 0.8, scrollWheelZoom: false }).setView([STATEWIDE_MAP_VIEW[0], STATEWIDE_MAP_VIEW[1]], STATEWIDE_MAP_VIEW[2]);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 18,
     attribution: "&copy; OpenStreetMap contributors"
   }).addTo(map);
 
-  capacityMap = L.map("capacity-map", { zoomControl: true, attributionControl: false }).setView([STATEWIDE_MAP_VIEW[0], STATEWIDE_MAP_VIEW[1]], STATEWIDE_MAP_VIEW[2]);
+  capacityMap = L.map("capacity-map", { zoomControl: true, attributionControl: false, scrollWheelZoom: false }).setView([STATEWIDE_MAP_VIEW[0], STATEWIDE_MAP_VIEW[1]], STATEWIDE_MAP_VIEW[2]);
+  // Scroll wheel zooms a map only after you click it, so scrolling the page past a map never hijacks it.
+  [map, capacityMap].forEach(m => {
+    m.on("click focus", () => m.scrollWheelZoom.enable());
+    m.on("mouseout blur", () => m.scrollWheelZoom.disable());
+  });
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 18,
     attribution: "&copy; OpenStreetMap contributors"
@@ -2632,6 +2638,7 @@ function renderBarAndTable() {
       pctFeasible: null, geoids: [f.properties.GEOID], n: 1
     })).filter(r => r.v != null);
   }
+  rows = rows.filter(r => r.v > 0);
   rows = rows.sort((a, b) => b.v - a.v);
 
   // Economist-style headline: the real top finding, not a static label.
@@ -2646,7 +2653,9 @@ function renderBarAndTable() {
         ? `Chart shows the top 10 of ${rows.length} ${geoWord}s with a nonzero value; every one is in the scrollable list below.`
         : `Chart shows all ${rows.length} ${geoWord}${rows.length === 1 ? "" : "s"} with a nonzero value in this view.`) +
       ` Current scenario/view/county.` +
-      (feasField ? " Red bars failed the feasibility test." : "");
+      (feasField ? " Red bars failed the feasibility test." : "") +
+      (state.geo === "place" && /^Rural/.test(top.name) ? " \u201cRural\u201d places pool every tract outside a named town, so they can outrank single towns; switch to Tract view for a like-for-like comparison." : "") +
+      (activeUnitScenarios().includes("tod") && state.todMode === "rail" ? " Rail mode changes only Honolulu\u2019s figures; other counties show their bus-tier numbers in both modes." : "");
   } else {
     document.getElementById("barchart-headline").textContent = `No ${geoWord}s have a nonzero value in this view`;
     document.getElementById("barchart-deck").textContent = "";
