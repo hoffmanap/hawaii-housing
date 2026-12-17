@@ -792,7 +792,7 @@
             <svg viewBox="0 0 560 190" width="100%" style="display:block;" role="img" aria-labelledby="adu-diagram-title-assumptions">
               <title id="adu-diagram-title-assumptions">ADU eligibility test, as a line diagram</title>
               <rect x="16" y="20" width="200" height="150" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
-              <text x="20" y="14" font-size="11" fill="var(--muted)" font-family="ui-monospace,monospace">parcel, zoning = R-</text>
+              <text x="20" y="14" font-size="11" fill="var(--muted)" font-family="ui-monospace,monospace">parcel, zoning = R-n</text>
               <rect x="40" y="110" width="70" height="50" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
               <path d="M36 110 L75 84 L114 110" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
               <text x="48" y="142" font-size="10" fill="var(--ink)">existing unit</text>
@@ -857,7 +857,7 @@
               <line x1="276" y1="52" x2="276" y2="60" stroke="var(--line)" stroke-width="1"/>
               <line x1="276" y1="112" x2="276" y2="120" stroke="var(--line)" stroke-width="1"/>
               <text x="286" y="164" font-size="11" fill="var(--ink)" font-weight="600">test 1 true AND test 3 &gt; 0 → eligible</text>
-              <text x="286" y="180" font-size="10" fill="var(--muted)">(floor-area cap is single-story-equivalent — conservative, not precise)</text>
+              <text x="286" y="180" font-size="10" fill="var(--muted)">(single-story-equivalent floor cap: conservative)</text>
             </svg>
             <figcaption style="font-size:11.5px;color:var(--ink);margin-top:6px;">
               <strong>Missing Middle (2–6 units):</strong> only lots current zoning restricts to their
@@ -1259,7 +1259,7 @@
             <title id="adu-diagram-title">ADU eligibility test, as a line diagram</title>
             <!-- Parcel outline -->
             <rect x="16" y="20" width="200" height="150" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
-            <text x="20" y="14" font-size="11" fill="var(--muted)" font-family="ui-monospace,monospace">parcel, zoning = R-</text>
+            <text x="20" y="14" font-size="11" fill="var(--muted)" font-family="ui-monospace,monospace">parcel, zoning = R-n</text>
             <!-- Existing house -->
             <rect x="40" y="110" width="70" height="50" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
             <path d="M36 110 L75 84 L114 110" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
@@ -1968,9 +1968,9 @@ async function init() {
   // chain (not a tight one, so every county's own fitBounds still has
   // room to work). "Reset view" above is the other half of this fix.
   map = L.map("map", { zoomControl: true, attributionControl: false, maxBounds: [[15.5, -163.5], [25.5, -152.5]], maxBoundsViscosity: 0.8, scrollWheelZoom: false }).setView([STATEWIDE_MAP_VIEW[0], STATEWIDE_MAP_VIEW[1]], STATEWIDE_MAP_VIEW[2]);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png", {
     maxZoom: 18,
-    attribution: "&copy; OpenStreetMap contributors"
+    subdomains: "abcd", attribution: "&copy; OpenStreetMap contributors &copy; CARTO"
   }).addTo(map);
 
   capacityMap = L.map("capacity-map", { zoomControl: true, attributionControl: false, scrollWheelZoom: false }).setView([STATEWIDE_MAP_VIEW[0], STATEWIDE_MAP_VIEW[1]], STATEWIDE_MAP_VIEW[2]);
@@ -1993,9 +1993,9 @@ async function init() {
     }, { passive: false });
     m.getContainer().title = "Ctrl or Cmd + scroll to zoom";
   });
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png", {
     maxZoom: 18,
-    attribution: "&copy; OpenStreetMap contributors"
+    subdomains: "abcd", attribution: "&copy; OpenStreetMap contributors &copy; CARTO"
   }).addTo(capacityMap);
 
   document.getElementById("capacity-map-county-filter").addEventListener("change", (e) => {
@@ -2023,6 +2023,7 @@ async function init() {
       // Compact the marketing header on every tab except Overview -- see
       // the body.tool-tab CSS rules for why.
       document.body.classList.toggle("tool-tab", tab !== "overview");
+      window.scrollTo(0, 0);
       document.getElementById("overview-tab").style.display = tab === "overview" ? "" : "none";
       document.getElementById("assumptions-tab").style.display = tab === "assumptions" ? "" : "none";
       document.getElementById("scenario-tab").style.display = tab === "scenario" ? "" : "none";
@@ -3741,8 +3742,8 @@ function renderAssumptionsTab() {
     data: {
       labels: densityStats.map(s => s.label),
       datasets: [
-        { label: "Population density (indexed, higher county = 100)", data: densityStats.map(s => s.density != null ? Math.round(100 * s.density / maxDensity) : null), backgroundColor: densityStats.map(s => (COUNTY_CHART_COLORS[s.county] || {}).bar || "#888"), borderColor: "#14110b", borderWidth: 1.5, xAxisID: "x" },
-        { label: "% non-car commute (indexed, higher county = 100)", data: densityStats.map(s => s.altMode != null ? Math.round(100 * s.altMode / maxAltMode) : null), backgroundColor: densityStats.map(s => (COUNTY_CHART_COLORS[s.county] || {}).line || "#ffb400"), borderColor: "#14110b", borderWidth: 1.5, xAxisID: "x" },
+        { label: "Population density (indexed, higher county = 100)", data: densityStats.map(s => s.density != null ? Math.round(100 * s.density / maxDensity) : null), backgroundColor: "#5b7fa6", borderColor: "#14110b", borderWidth: 1.5, xAxisID: "x" },
+        { label: "% non-car commute (indexed, higher county = 100)", data: densityStats.map(s => s.altMode != null ? Math.round(100 * s.altMode / maxAltMode) : null), backgroundColor: "#e0a030", borderColor: "#14110b", borderWidth: 1.5, xAxisID: "x" },
         { label: "Predicted parking-demand drop: real observed number (Honolulu)", data: parkingPoint, backgroundColor: "#1a7a4c", borderColor: "#14110b", borderWidth: 1.5, barThickness: 10, minBarLength: 6, xAxisID: "x2" },
         { label: "Predicted parking-demand drop: low-end range, not a measured number (other 3 counties)", data: parkingRange, backgroundColor: "rgba(26,122,76,0.28)", borderColor: "#14110b", borderWidth: 1, barThickness: 18, xAxisID: "x2" }
       ]
