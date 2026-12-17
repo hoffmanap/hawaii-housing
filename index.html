@@ -1221,8 +1221,7 @@
         <em>beyond</em> that baseline is ever reported as the reform's impact. This single rule is applied
         identically in all four reforms below — it's why each one's formula includes an
         <code>existing_units_estimate</code> or <code>baseline_capacity</code> subtraction term.</p>
-        <p><strong>The baseline itself is now also directly reported, not just subtracted off (added
-        2026-10-16):</strong> ADU's own number below already <em>is</em> the baseline scenario — current
+        <p><strong>The baseline itself is also directly reported, not just subtracted off:</strong> ADU's own number below already <em>is</em> the baseline scenario — current
         law's 2-ADU-per-lot mandate, not a reform (the premise its own section states). Missing Middle's
         baseline — what today's zoning already allows beyond what's built, with no reform at all — is now
         reported as its own figure in that section below, not just used internally to decide which parcels
@@ -1316,7 +1315,7 @@ estimated_new_units_per_tract = count(eligible_parcels_in_tract) × absorption_r
         current unit count (most larger R-6+ lots) is excluded — that's already-legal baseline capacity,
         not a reform effect, and counting it here would double-count it as "impact." AG/O/C-N/C-G parcels
         are excluded entirely (no units/acre figure exists to compute against). <strong>Buildable-area
-        check, added 2026-10-15:</strong> a parcel's reform capacity is also capped at
+        check:</strong> a parcel's reform capacity is also capped at
         floor(parcel_area_sqft / 815 sqft) — 815 sqft is RentCafe/Yardi Matrix's real blended average unit
         size for Oahu apartment buildings with 50+ units, replacing a for-sale-townhome figure this project
         previously had no better option than borrowing. This check is single-story-equivalent (no credit
@@ -1379,7 +1378,7 @@ additional_estimated_units_per_tract = sum(additional_unit_capacity_in_tract) ×
         same per-tract feasible/infeasible pattern as ADU) → <strong>32.8 affordability-constrained units</strong>:
         in the tracts where the for-sale product wins, its comps-implied price clears no Kauai household's
         real income, so only the tracts where the rental product wins contribute.</p>
-        <p><strong>Baseline scenario (added 2026-10-16, per direct request):</strong> the number above is the
+        <p><strong>Baseline scenario:</strong> the number above is the
         REFORM's incremental impact. Separately, Kauai's existing zoning — with no reform at all — already
         permits an estimated <strong>1,922.8 units</strong> (30,521 gross units of unused capacity across 3,160
         parcels, scaled by the same absorption rate) beyond what's currently built: real R-20+ lots whose
@@ -1398,7 +1397,7 @@ additional_estimated_units_per_tract = sum(additional_unit_capacity_in_tract) ×
         <p><strong>What it does:</strong> models the real, enacted floor-area-ratio (FAR) density standard
         from HB1409 (2024)/Act 159, HRS §206E-246(j) and the TOD-area definition it incorporates from HRS
         §226-63(d) — a statute that is itself mode-agnostic (it never says "rail" or "bus," only "transit
-        hub or transit station"). <strong>Rebuilt 2026-10-15</strong> to use ONE mechanism for every
+        hub or transit station"). It uses ONE mechanism for every
         county and mode, replacing two different ad hoc per-county buffer tests: <code>tod_eligible_parcels
         (county, mode)</code> computes each parcel's real distance to the nearest GTFS-derived transit stop
         of the selected mode and assigns the statute's own FAR tier directly from that distance — no
@@ -1432,7 +1431,7 @@ true_baseline = max(existing_units_estimate, max_units_by_density)   (built unit
                                                                         unused capacity, whichever is larger)
 additional_capacity = max(0, reform_capacity − true_baseline)   [tod_eligible parcels only]
 additional_estimated_units_per_tract = sum(additional_capacity_in_tract) × absorption_rate</pre>
-        <p><strong>Baseline fix (added 2026-10-16, per direct request):</strong> this used to subtract only
+        <p><strong>Baseline calculation:</strong> this used to subtract only
         existing_units_estimate — what's physically built today — which overstated TOD's reform impact on any
         parcel whose CURRENT (non-TOD) zoning already permits more units than exist, since that unused
         capacity is part of baseline capacity under today's law, not something the TOD FAR bonus unlocks. Now nets
@@ -1449,7 +1448,7 @@ additional_estimated_units_per_tract = sum(additional_capacity_in_tract) × abso
         — the real suspected problem is the footprint's breadth, not the density figure itself. See
         <a href="docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions</a> for current
         figures by county and mode.</p>
-        <p><strong>Feasibility and affordability (added 2026-10-15, next day's work):</strong> TOD is a
+        <p><strong>Feasibility and affordability:</strong> TOD is a
         rental apartment product, not the for-sale townhome ADU/Missing Middle/Parking Reduction test, so
         it now runs through its own gate, <code>tract_scaled_rental_feasibility(county)</code>. Revenue
         comes from the State of Hawaii OPSD Skyline TOD Feasibility Study's real market-rate rental inputs
@@ -1549,7 +1548,7 @@ feasible = (excess_value ≥ 0)</pre>
         Honolulu-sourced $37,000–$74,000 fee-component range, the maximum possible swing is too small to flip
         any of those 3 infeasible tracts to feasible — the "fee reduction alone won't close the gap" finding
         documented in the Scenario Explorer's own fee-reduction note.</p>
-        <p><strong>Update (2026-10-15, next day's work):</strong> this for-sale test no longer runs alone —
+        <p><strong>Rental test:</strong> this for-sale test no longer runs alone —
         ADU and Missing Middle (like TOD) now also run a rental pro forma on the same tracts and the model
         takes whichever one pencils better, tagging which tenure "won." This is what lets the dashboard
         report, e.g., how many of ADU's feasibility-adjusted units would plausibly be built (and bought) as
@@ -2907,16 +2906,31 @@ function renderConditionsTab() {
   const fmt0 = n => n == null ? "--" : Math.round(n).toLocaleString();
 
   // -- Headline: built vs. zoned capacity vs. headroom, per county + combined.
-  const headlineCards = activeCounties.map(c => {
-    const s = byCounty[c].existing_conditions_summary;
-    return { label: byCounty[c].label, built: s.existing_units_built, capacity: s.zoned_capacity_total, headroom: s.zoned_headroom };
+  // Totals are summed over the same mapped tracts the Scenario Explorer, docs and slides use, so every
+  // page agrees. A county's own assessor roll can hold a few more units in parcels whose tract has no
+  // mapped geometry (Honolulu: ~1,200); that gap is disclosed in the note below the cards.
+  const mapped = {};
+  geoData.features.forEach(f => {
+    const p = f.properties, m = mapped[p.county] || (mapped[p.county] = { built: 0, capacity: 0, headroom: 0 });
+    m.built += p.existing_units_built || 0;
+    m.capacity += p.existing_zoned_capacity_total || 0;
+    m.headroom += p.existing_zoned_headroom || 0;
   });
+  const headlineCards = activeCounties.map(c => {
+    const m = mapped[c] || { built: 0, capacity: 0, headroom: 0 };
+    return { label: byCounty[c].label, built: m.built, capacity: m.capacity, headroom: m.headroom };
+  });
+  const gapNotes = activeCounties.map(c => {
+    const s = byCounty[c].existing_conditions_summary, m = mapped[c];
+    const gap = m ? Math.round(s.existing_units_built - m.built) : 0;
+    return gap > 0 ? `${byCounty[c].label}'s full assessor roll shows ${fmt0(s.existing_units_built)} built units and ${fmt0(s.zoned_capacity_total)} zoned capacity; the ${fmt0(gap)} built units difference sits in parcels not attributed to any mapped tract, so it can't appear in any tract-level view.` : null;
+  }).filter(Boolean);
   if (activeCounties.length > 1) {
     headlineCards.push({
       label: "Combined (built-out counties)",
-      built: activeCounties.reduce((s, c) => s + byCounty[c].existing_conditions_summary.existing_units_built, 0),
-      capacity: activeCounties.reduce((s, c) => s + byCounty[c].existing_conditions_summary.zoned_capacity_total, 0),
-      headroom: activeCounties.reduce((s, c) => s + byCounty[c].existing_conditions_summary.zoned_headroom, 0),
+      built: headlineCards.reduce((a, h) => a + h.built, 0),
+      capacity: headlineCards.reduce((a, h) => a + h.capacity, 0),
+      headroom: headlineCards.reduce((a, h) => a + h.headroom, 0),
     });
   }
   document.getElementById("existing-conditions-headline").innerHTML = headlineCards.map(h => `
@@ -2928,7 +2942,7 @@ function renderConditionsTab() {
         <div><div class="value" style="font-size:20px;color:var(--teal);">${fmt0(h.headroom)}</div><div class="label" style="font-size:10.5px;">unused capacity, no reform</div></div>
       </div>
     </div>
-  `).join("");
+  `).join("") + (gapNotes.length ? `<p style="grid-column:1/-1;font-size:11.5px;color:var(--muted);margin:6px 0 0;">${gapNotes.join(" ")}</p>` : "");
 
   // -- TOD overlay, flagged separately, NOT folded into the totals above.
   // Added 2026-10-22 per direct follow-up ("have you also considered ...
