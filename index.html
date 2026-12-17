@@ -228,6 +228,12 @@
        it in #controls, and the table beneath the chart in
        #scenario-chart-panel, do. */
   }
+  /* On shorter laptop screens the pinned headline panel used to take half the viewport, leaving the
+     controls, map and chart squeezed underneath it. Let it scroll away there; the same totals stay
+     visible in the "Totals, selected counties" card at the top of the left column. */
+  @media (min-width: 1101px) and (max-height: 1000px) {
+    #headline-panel { position: static; }
+  }
   .panel h2 {
     margin: 0 0 12px;
     font-size: 13px;
@@ -1730,7 +1736,7 @@ function syncStickyMapOffset() {
     });
     return;
   }
-  const hpVisible = hp.style.display !== "none" && hp.offsetParent !== null;
+  const hpVisible = hp.style.display !== "none" && hp.offsetParent !== null && getComputedStyle(hp).position === "sticky";
   const top = (hpVisible ? hp.getBoundingClientRect().height : 0) + 12;
   // All three Scenario Explorer columns get the same sticky top offset.
   // The map column keeps its OWN natural height (h2 + scenario buttons
@@ -1956,9 +1962,14 @@ async function init() {
 
   capacityMap = L.map("capacity-map", { zoomControl: true, attributionControl: false, scrollWheelZoom: false }).setView([STATEWIDE_MAP_VIEW[0], STATEWIDE_MAP_VIEW[1]], STATEWIDE_MAP_VIEW[2]);
   // Scroll wheel zooms a map only after you click it, so scrolling the page past a map never hijacks it.
+  // Plain scrolling always scrolls the page; hold Ctrl (or Cmd) and scroll to zoom a map.
   [map, capacityMap].forEach(m => {
-    m.on("click focus", () => m.scrollWheelZoom.enable());
-    m.on("mouseout blur", () => m.scrollWheelZoom.disable());
+    m.getContainer().addEventListener("wheel", ev => {
+      if (!(ev.ctrlKey || ev.metaKey)) return;
+      ev.preventDefault();
+      m.setZoom(m.getZoom() + (ev.deltaY < 0 ? 1 : -1));
+    }, { passive: false });
+    m.getContainer().title = "Ctrl or Cmd + scroll to zoom";
   });
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 18,
@@ -2185,6 +2196,9 @@ function unitsFor(props, cfg) {
     : (cm.absorption_rate_benchmark_detail ? cm.absorption_rate_benchmark_detail.decade_equivalent_pct_10yr / 100 : null);
   const ratio = defaultAbsorptionRate > 0 ? state.absorptionRate / defaultAbsorptionRate : 1;
   const rate = own != null ? own * ratio : state.absorptionRate;
+  // The statewide-statute TOD figure is gross capacity and is never absorption-scaled (see the TOD note),
+  // so the slider and county rates apply to ADU and Missing Middle only.
+  if (cfg.gross && cfg.gross.indexOf("tod_") === 0) return gross;
   return gross * rate;
 }
 
@@ -2680,6 +2694,7 @@ function renderBarAndTable() {
         y: {
           afterFit: scale => { scale.width = Math.min(scale.width, 170); },
           ticks: {
+            autoSkip: false,
             callback: function (value) {
               const label = this.getLabelForValue(value);
               return label && label.length > 22 ? label.slice(0, 21) + "\u2026" : label;
