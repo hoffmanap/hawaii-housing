@@ -287,6 +287,8 @@
      Scenario Explorer layout rework -- the map now shrinks with the
      viewport instead of always claiming the same height regardless of
      how much is actually available. */
+  .map-full { position: fixed !important; inset: 0; width: 100vw !important; height: 100vh !important; z-index: 5000; border: 0 !important; background: #fff; }
+  .map-fs-btn { background: #fff; padding: 5px 9px; font: 600 12px system-ui, sans-serif; color: #111 !important; width: auto !important; height: auto !important; line-height: 1.3 !important; cursor: pointer; }
   #map { height: min(480px, 54vh); border: 2px solid var(--ink); }
   /* Multi-select scenario buttons physically on the map panel, per
      direct request ("scenario on the map is a series of buttons...
@@ -658,7 +660,7 @@
     </div>
 
     <div class="note" id="parking-note" style="display:none;">
-      <b><mark class="pink short">This reform is measured in land freed up, not units — by design, not a gap.</mark></b>
+      <b><mark class="pink">This reform is measured in land freed up, not units — by design, not a gap.</mark></b>
       Dropping the parking requirement doesn't change which parcels qualify for an ADU or how many
       units they can hold, so it correctly shows <b>0 additional units</b> in this model. Every county
       already requires only 1 or 2 spaces per ADU (Kaua'i, Honolulu, and Maui require 1; Hawai'i
@@ -1987,13 +1989,35 @@ async function init() {
       icon: L.divIcon({ className: "town-label", html: name, iconSize: [0, 0] }) }).addTo(m));
   });
   // Plain scrolling always scrolls the page; hold Ctrl (or Cmd) and scroll to zoom a map.
+  // Full screen: plain scrolling zooms (nothing else on the page to scroll), Esc or the button exits.
   [map, capacityMap].forEach(m => {
-    m.getContainer().addEventListener("wheel", ev => {
-      if (!(ev.ctrlKey || ev.metaKey)) return;
+    const el = m.getContainer();
+    let lastWheel = 0;
+    el.addEventListener("wheel", ev => {
+      if (!(el.classList.contains("map-full") || ev.ctrlKey || ev.metaKey)) return;
       ev.preventDefault();
+      const now = Date.now(); if (now - lastWheel < 120) return; lastWheel = now; // one step per wheel burst
       m.setZoom(m.getZoom() + (ev.deltaY < 0 ? 1 : -1));
     }, { passive: false });
-    m.getContainer().title = "Ctrl or Cmd + scroll to zoom";
+    el.title = "Scroll to zoom in full screen; Ctrl or Cmd + scroll to zoom here";
+    const FS = L.Control.extend({ options: { position: "topleft" }, onAdd() {
+      const a = L.DomUtil.create("a", "leaflet-bar leaflet-control map-fs-btn"); a.href = "#"; a.textContent = "Full screen";
+      a.setAttribute("role", "button"); a.title = "Full screen map (scroll wheel zooms; Esc exits)";
+      L.DomEvent.disableClickPropagation(a);
+      L.DomEvent.on(a, "click", e => { L.DomEvent.preventDefault(e); toggle(); });
+      m._fsBtn = a; return a; } });
+    const toggle = () => {
+      const on = el.classList.toggle("map-full");
+      document.body.style.overflow = on ? "hidden" : "";
+      // lift every ancestor stacking context so side panels can't paint over the full-screen map
+      for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+        if (on) { a._z = a.style.zIndex; a.style.zIndex = 5000; } else { a.style.zIndex = a._z || ""; }
+      }
+      m._fsBtn.textContent = on ? "Exit full screen" : "Full screen";
+      setTimeout(() => m.invalidateSize(), 50);
+    };
+    new FS().addTo(m);
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && el.classList.contains("map-full")) toggle(); });
   });
   L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
     maxNativeZoom: 16, maxZoom: 18,
