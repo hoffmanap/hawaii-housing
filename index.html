@@ -396,6 +396,8 @@
      padding and a smaller value size here (the full-size .stat is still
      used for the "Totals, selected counties" cards in the left column,
      which stay full-size since there are fewer of them). */
+  .stat { min-width: 0; }
+  .stat .value { overflow-wrap: anywhere; }
   #reform-compare-grid .stat { padding: 8px 10px; }
   #reform-compare-grid .stat .value { font-size: 18px; margin-top: 1px; }
   #reform-compare-grid .stat .label { font-size: 10.5px; line-height: 1.25; }
@@ -711,9 +713,9 @@
     </div>
 
     <div class="legend-box">
-      <span>Fewer units</span>
+      <span id="ramp-lo">Fewer units</span>
       <div class="ramp" id="ramp"></div>
-      <span>More units</span>
+      <span id="ramp-hi">More units</span>
     </div>
 
     <div class="note">
@@ -2189,7 +2191,9 @@ async function init() {
     renderConditionsTab();
   });
   slider.addEventListener("input", () => {
-    state.absorptionRate = parseFloat(slider.value) / 100;
+    const sv = parseFloat(slider.value);
+    // untouched default: keep the exact blended rate, not its 0.1-rounded display value
+    state.absorptionRate = Math.abs(sv - Math.round(defaultAbsorptionRate * 1000) / 10) < 1e-9 ? defaultAbsorptionRate : sv / 100;
     document.getElementById("absorption-value").textContent = `(${slider.value}%)`;
     render();
   });
@@ -2642,6 +2646,8 @@ function focusMapFeature(geoids) {
 function renderBarAndTable() {
   const metricLabel = currentMetricLabel();
   const units = activeUnitScenarios();
+  const rlo=document.getElementById('ramp-lo'), rhi=document.getElementById('ramp-hi');
+  if (rlo) { rlo.textContent = units.length>0 ? 'Fewer units' : 'Less land freed'; rhi.textContent = units.length>0 ? 'More units' : 'More land freed'; }
   const feasField = units.length > 0; // every unit reform (ADU/MM/TOD) has a feasibility test; Parking alone does not
   const fmt = n => Math.round(n).toLocaleString(); // whole units -- see direct instruction, no decimals
 
