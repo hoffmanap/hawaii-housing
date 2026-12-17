@@ -635,8 +635,8 @@
     <input type="range" id="absorption-slider" min="1" max="20" step="0.1" style="width:100%">
     <p style="font-size:11.5px;color:var(--muted);margin:4px 0 0;">
       Share of unused capacity assumed to actually get built over the model's 10-year horizon.
-      The number shown is the blended average of the selected counties' real benchmarks; each county
-      is still calculated with its own rate. Drag to scale all counties up or down together.
+      The number shown is the selected counties' blended ADU rate (Honolulu alone: 1.6%, its real permit pace);
+      Missing Middle uses each county's own benchmark, scaled by the same ratio. Drag to scale all counties up or down together.
     </p>
 
     <div id="tod-mode-control" style="display:none;">
@@ -1289,7 +1289,7 @@
             <!-- Result -->
             <line x1="546" y1="68" x2="546" y2="68" stroke="none"/>
             <text x="286" y="162" font-size="11" fill="var(--ink)" font-weight="600">ALL three true → parcel is ADU-eligible</text>
-            <text x="286" y="178" font-size="10" fill="var(--muted)">(test 3 is the real per-district density rule — not a flat lot-size minimum)</text>
+            <text x="286" y="178" font-size="10" fill="var(--muted)">(test 3: per-district density rule, not a lot-size minimum)</text>
           </svg>
           <figcaption style="font-size:11px;color:var(--muted);margin-top:4px;">What the code actually checks before an ADU is counted eligible on a parcel — three gates, all required, no owner-occupancy or parking gate (per current Kaua'i law).</figcaption>
         </figure>
@@ -1368,7 +1368,7 @@ estimated_new_units_per_tract = count(eligible_parcels_in_tract) × absorption_r
             <line x1="276" y1="52" x2="276" y2="60" stroke="var(--line)" stroke-width="1"/>
             <line x1="276" y1="112" x2="276" y2="120" stroke="var(--line)" stroke-width="1"/>
             <text x="286" y="164" font-size="11" fill="var(--ink)" font-weight="600">test 1 true AND test 3 &gt; 0 → eligible</text>
-            <text x="286" y="180" font-size="10" fill="var(--muted)">(floor-area cap is single-story-equivalent — a conservative floor, not a precise one)</text>
+            <text x="286" y="180" font-size="10" fill="var(--muted)">(single-story-equivalent floor cap: conservative)</text>
           </svg>
           <figcaption style="font-size:11px;color:var(--muted);margin-top:4px;">Only parcels current zoning already caps at their existing unit count get a reform credit, and even then only up to whatever floor area the lot can actually hold.</figcaption>
         </figure>
@@ -1968,9 +1968,9 @@ async function init() {
   // chain (not a tight one, so every county's own fitBounds still has
   // room to work). "Reset view" above is the other half of this fix.
   map = L.map("map", { zoomControl: true, attributionControl: false, maxBounds: [[15.5, -163.5], [25.5, -152.5]], maxBoundsViscosity: 0.8, scrollWheelZoom: false }).setView([STATEWIDE_MAP_VIEW[0], STATEWIDE_MAP_VIEW[1]], STATEWIDE_MAP_VIEW[2]);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png", {
-    maxZoom: 18,
-    subdomains: "abcd", attribution: "&copy; OpenStreetMap contributors &copy; CARTO"
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+    maxNativeZoom: 16, maxZoom: 18,
+    attribution: "Tiles &copy; Esri"
   }).addTo(map);
 
   capacityMap = L.map("capacity-map", { zoomControl: true, attributionControl: false, scrollWheelZoom: false }).setView([STATEWIDE_MAP_VIEW[0], STATEWIDE_MAP_VIEW[1]], STATEWIDE_MAP_VIEW[2]);
@@ -1993,9 +1993,9 @@ async function init() {
     }, { passive: false });
     m.getContainer().title = "Ctrl or Cmd + scroll to zoom";
   });
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png", {
-    maxZoom: 18,
-    subdomains: "abcd", attribution: "&copy; OpenStreetMap contributors &copy; CARTO"
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+    maxNativeZoom: 16, maxZoom: 18,
+    attribution: "Tiles &copy; Esri"
   }).addTo(capacityMap);
 
   document.getElementById("capacity-map-county-filter").addEventListener("change", (e) => {
