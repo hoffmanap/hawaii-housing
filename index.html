@@ -864,10 +864,11 @@
       <div>
         <div class="chart-head">
           <p class="chart-headline">How much of a reform's capacity actually gets built, in a given decade</p>
-          <p class="chart-deck">The absorption-rate slider's default isn't a round guess. It's each
-          county's own history of how many building permits actually got pulled, as a share of its
-          existing housing stock. The blended
-          bar is what the slider defaults to (a multi-year FRED average, smoothing over COVID); the
+          <p class="chart-deck">The absorption rates aren't round guesses. Each is a county's own history of how many building
+          permits actually got pulled, as a share of its existing housing stock. The blended
+          bar is the generic benchmark (a multi-year FRED average, smoothing over COVID) used for Missing Middle and
+          TOD in every county, and for ADU in Kaua'i and Hawai'i County; Honolulu and Maui's ADU use
+          real ADU-permit rates instead (see the Where the data stands section). The
           pre-COVID bar isolates 2019 alone from the newly-added Census Building Permits Survey monthly
           export, the one full year before the 2020 permitting disruption.</p>
         </div>
@@ -877,7 +878,7 @@
       <div class="takeaway">
         <p class="stat-line" id="absorption-rate-stat"></p>
         <p class="stat-line"><strong>Grounds:</strong> `absorption_rate_benchmark_for()` reads the blended
-        figure as the slider's default for every reform's raw-capacity-to-estimated-units step; the
+        figure as the generic per-county rate for the raw-capacity-to-estimated-units step; the
         pre-COVID figure is shown here for comparison, not yet used as a default itself — Kaua'i and
         Honolulu move in <em>opposite</em> directions between the two, which is the actual reason to look
         at both rather than trusting one blended number. See
@@ -1659,7 +1660,7 @@ affordability_adjusted_units = feasibility_adjusted_units × (pct_households_aff
           <li>Zillow publishes no ZIP-level rent data for Kaua'i — only one countywide ZORI figure exists, so the rent chart necessarily mixes tract-level ACS medians with a single countywide line.</li>
           <li>The "over time" sales trend is real but still shorter than ZORI's own 2015+ history for every county (Kaua'i: 17 months; Honolulu: 20; Hawai'i County: 25; Maui: 30).</li>
           <li>Every county's Transit-Oriented Density figure uses the same statewide statute mechanism, which is known to overstate capacity relative to the real-rezoning alternative Honolulu uses for its own ranking — its gross-capacity figures are shown (by explicit request, since the model has already computed them) but heavily caveated rather than treated as comparable to the other reforms' already-absorption-scaled numbers: see <a href="docs/POLICY_SCENARIO_COMPARISON.md" target="_blank">Policy Scenario Comparison</a> for the full caveat, which is also why TOD starts unchecked in the Scenario Explorer's combined total above.</li>
-          <li>The default absorption rate is a real, county-specific permit-to-stock benchmark (ranging 5.0%–11.0% by county), not a single statewide number — but it is still a proxy, not a measured redevelopment rate for reform-eligible parcels specifically.</li>
+          <li>The default absorption rates are real, county-specific permit-based figures (generic benchmarks of 5.0%–11.0% by county; ADU in Honolulu and Maui uses real ADU-permit rates of 1.55% and 7.56%), not a single statewide number — but it is still a proxy, not a measured redevelopment rate for reform-eligible parcels specifically.</li>
         </ul>
         <p>Full detail: <a href="docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions Overview</a> §Limitations and Known Edge Cases.</p>
       </div>
@@ -3291,7 +3292,7 @@ function renderAssumptionsTab() {
     data: {
       labels,
       datasets: [
-        { label: "Blended 2016-2025 (slider default)", data: blended, backgroundColor: "#2e6fd9" },
+        { label: "Blended 2016-2025 (generic benchmark)", data: blended, backgroundColor: "#2e6fd9" },
         { label: "2019 only, pre-COVID", data: precovid, backgroundColor: "#ff5a5f" }
       ]
     },
