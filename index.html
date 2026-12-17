@@ -1289,11 +1289,12 @@
         <pre style="background:#fff;border:1.5px solid var(--ink);border-radius:4px;padding:10px 12px;font-size:12px;overflow-x:auto;">eligible = zone_is_R_district AND has_existing_residential_unit
            AND (max_units_by_density >= existing_units_estimate + 1)
 estimated_new_units_per_tract = count(eligible_parcels_in_tract) × absorption_rate</pre>
-        <p><strong>Impact on the numbers:</strong> 2,297 eligible parcels countywide → 144.7 raw estimated
+        <p><strong>Impact on the numbers (Kaua'i worked example — the Scenario Explorer shows statewide totals):</strong> 2,297 eligible parcels countywide → 144.7 raw estimated
         units at the 6.3% absorption-rate default → <strong>108.2 feasibility-adjusted units</strong> (3 of
-        17 tracts fail feasibility entirely) → <strong>0 affordability-constrained units</strong> (every
-        Kauai household earns below the required income for the comps-implied price in every tract — see
-        the Affordability-Constrained Demand Gate below).</p>
+        17 tracts fail feasibility entirely) → <strong>5.3 affordability-constrained units</strong> (in the
+        tracts where the for-sale product wins, no Kaua'i household clears the required income; only the
+        tracts where the rental product wins contribute — see the Affordability-Constrained Demand Gate
+        below).</p>
       </div>
     </div>
 
@@ -1369,7 +1370,7 @@ estimated_new_units_per_tract = count(eligible_parcels_in_tract) × absorption_r
 reform_capacity_cap = min(6, floor(parcel_area_sqft / 815))
 additional_unit_capacity = max(0, reform_capacity_cap − existing_units_estimate)   [for eligible parcels only]
 additional_estimated_units_per_tract = sum(additional_unit_capacity_in_tract) × absorption_rate</pre>
-        <p><strong>Impact on the numbers:</strong> 4,095.5 raw estimated units countywide at the absorption-rate
+        <p><strong>Impact on the numbers (Kaua'i worked example — the Scenario Explorer shows statewide totals):</strong> 4,095.5 raw estimated units countywide at the absorption-rate
         default (down slightly from 4,163.8 before the buildable-area check, since it only binds on
         Kauai's smallest lots) → <strong>2,899.1 feasibility-adjusted units</strong> (29% gated out by the
         same per-tract feasible/infeasible pattern as ADU) → <strong>0 affordability-constrained units</strong>,
@@ -1437,7 +1438,7 @@ additional_estimated_units_per_tract = sum(additional_capacity_in_tract) × abso
         eligible parcels have little such unused capacity); for Honolulu it has no effect at all, since the same
         missing density-per-acre data behind Missing Middle's 0 baseline there means this field is 0 for
         every Honolulu parcel too — stated, not hidden.</p>
-        <p><strong>Impact on the numbers — an honest, unresolved finding:</strong> applying even the base FAR
+        <p><strong>Impact on the numbers (Kaua'i worked example) — an honest, unresolved finding:</strong> applying even the base FAR
         of 4.0 to every parcel within ½ mile of a bus stop in a dense network produces a very large total —
         real Hawaii TOD programs apply these FAR tiers to small, specifically-designated station-area
         overlays, not every bus-served block. <mark class="pink">The dashboard shows this deliberately
@@ -1494,8 +1495,9 @@ additional_estimated_units_per_tract = sum(additional_capacity_in_tract) × abso
         <p><strong>Formula:</strong></p>
         <pre style="background:#fff;border:1.5px solid var(--ink);border-radius:4px;padding:10px 12px;font-size:12px;overflow-x:auto;">eligible_parcels = (same set as the ADU scenario -- unchanged by this reform)
 parking_land_consumed_sqft_per_tract = count(eligible_parcels_in_tract) × 200</pre>
-        <p><strong>Impact on the numbers:</strong> 2,297 eligible parcels × 200 sqft/space =
-        <strong>459,400 sqft (10.5 acres) of parking land freed countywide</strong> if the requirement is
+        <p><strong>Impact on the numbers (Kaua'i worked example — the Scenario Explorer shows statewide totals):</strong> 2,297 eligible parcels × 200 sqft/space =
+        <strong>459,400 sqft (10.5 acres) of parking land freed in Kaua'i</strong> (56,725,800 sqft statewide — the
+        figure the Scenario Explorer shows with all four counties selected) if the requirement is
         eliminated — real, but modest at the scale of the county's 4,914-unit shortage, and
         <strong>zero additional units</strong> this model can attribute to the reform directly. This is why
         the Scenario Explorer labels this chart "Land freed, sqft (NOT units)" rather than a units column.</p>
@@ -1536,7 +1538,7 @@ sale_price = reference_price × (tract_median_home_value / countywide_median_hom
 required_developer_profit = sale_price × 15%
 excess_value = sale_price − total_development_cost − required_developer_profit
 feasible = (excess_value ≥ 0)</pre>
-        <p><strong>Impact on the numbers:</strong> at the Challenge's $50,000 standardized fee, the Lihu'e
+        <p><strong>Impact on the numbers (Kaua'i worked example — the Scenario Explorer shows statewide totals):</strong> at the Challenge's $50,000 standardized fee, the Lihu'e
         reference townhome's excess_value is positive countywide, but 3 of 17 tracts (the below-median-home-value
         ones, where the scaled sale price can't clear this fixed cost structure) come back infeasible — the
         source of ADU's 108.2→ the same 108.2 figure (no tracts newly flip) and Missing Middle's 29% cut. A
@@ -1590,7 +1592,7 @@ required_income = (monthly_PI × 12) / 30%
 pct_households_affording = share of the tract's real B19001 brackets with income ≥ required_income
                             (linear interpolation within whichever bracket the threshold falls inside)
 affordability_adjusted_units = feasibility_adjusted_units × (pct_households_affording / 100)</pre>
-        <p><strong>Impact on the numbers — the headline finding:</strong> for the <strong>12 of Kaua'i's 17
+        <p><strong>Impact on the numbers (Kaua'i and Honolulu worked examples) — the headline finding:</strong> for the <strong>12 of Kaua'i's 17
         tracts</strong> (and 38 of Honolulu's 321) where the <strong>for-sale</strong> pro forma wins on
         feasibility, <mark class="pink">0% of households clear the required-income bar</mark> for the
         ADU/Missing Middle for-sale product. Those tracts are disproportionately Kauai's expensive tracts
