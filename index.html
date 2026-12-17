@@ -234,6 +234,8 @@
   @media (min-width: 1101px) and (max-height: 1000px) {
     #headline-panel { position: static; }
   }
+  .town-label { font: 600 11px/1 system-ui, sans-serif; color: #111; white-space: nowrap; transform: translate(6px,-6px);
+    text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff, 0 0 4px #fff; }
   .panel h2 {
     margin: 0 0 12px;
     font-size: 13px;
@@ -503,11 +505,11 @@
     Maui County Transit stop networks (same statutory FAR-tier test as Kaua'i/Honolulu's bus
     mode, capped at the base 4.0 FAR tier since neither county's bus network is an adopted
     rapid-transit project the way Honolulu's rail is) -- see
-    <a href="docs/POLICY_SCENARIO_COMPARISON.md" target="_blank">Policy Scenario Comparison</a>
+    <a href="https://github.com/hoffmanap/hawaii-housing/blob/main/docs/POLICY_SCENARIO_COMPARISON.md" target="_blank">Policy Scenario Comparison</a>
     for the caveat that this statewide statute mechanism is known to overstate capacity in every
     county it runs in, and is deliberately excluded from the cross-county ranking there. Totals
     you see only ever add up whichever counties you have checked. See
-    <a href="docs/DATA_PROVENANCE.md" target="_blank">Data Provenance</a> for exactly what's
+    <a href="https://github.com/hoffmanap/hawaii-housing/blob/main/docs/DATA_PROVENANCE.md" target="_blank">Data Provenance</a> for exactly what's
     built and what's still pending.
   </p>
 </div>
@@ -606,7 +608,7 @@
           ($4,200-$8,000), building permit (about $2,200), and park dedication in lieu ($24,000-$57,000),
           roughly $37,000-$74,000 combined, not left open-ended. No published Kaua'i-specific fee
           schedule was found; this is the best available statewide bound. See
-          <a href="docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions</a>.
+          <a href="https://github.com/hoffmanap/hawaii-housing/blob/main/docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions</a>.
         </p>
       </details>
     </div>
@@ -663,7 +665,7 @@
       found in practice: a real lever, but a small one outside dense urban markets. What the chart
       below actually shows instead: <b>land freed up</b> by dropping the requirement (square
       feet, not units), which only matters much on parcels large enough to build something bigger
-      on that freed-up space. See <a href="docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions</a>
+      on that freed-up space. See <a href="https://github.com/hoffmanap/hawaii-housing/blob/main/docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions</a>
       for the full methodology.
     </div>
     <div class="note" id="tod-note" style="display:none;">
@@ -671,7 +673,7 @@
       Hawai'i County and Maui use the real Hele-On Bus and Maui County Transit stop networks;
       only Honolulu's rail mode reaches the higher 6.0/7.0 FAR tiers (see below), since Skyline is
       the state's only adopted rapid-transit project. See
-      <a href="docs/POLICY_SCENARIO_COMPARISON.md" target="_blank">Policy Scenario Comparison</a>
+      <a href="https://github.com/hoffmanap/hawaii-housing/blob/main/docs/POLICY_SCENARIO_COMPARISON.md" target="_blank">Policy Scenario Comparison</a>
       for the caveat that this statewide statute mechanism is known to overstate capacity in
       every county by &gt;190&times; relative to Honolulu's own real, adopted rezoning — its numbers
       are shown (gross, never absorption-scaled) rather than omitted, which is also why TOD starts
@@ -704,7 +706,7 @@
       renter) actually won that area, so the tool can say how much of a reform creates
       owner-occupied housing versus rental housing instead of one blended number.
       See
-      <a href="docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions</a> for the full
+      <a href="https://github.com/hoffmanap/hawaii-housing/blob/main/docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions</a> for the full
       methodology, the before and after figures for each reform, and every limitation stated plainly.
     </div>
 
@@ -720,7 +722,7 @@
       (hard cost, land cost, financing, developer profit, all from a State of Hawaii OPSD TOD financing
       study's Kaua'i-specific figures), with the sale price scaled to each tract's own ACS median home
       value. This is NOT a tract-specific cost estimate — see
-      <a href="docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions</a> for the full
+      <a href="https://github.com/hoffmanap/hawaii-housing/blob/main/docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions</a> for the full
       methodology and its stated simplifications.
     </div>
   </div>
@@ -1046,8 +1048,8 @@
       buildable right now, county by county and tract by tract. It's not a policy scenario and it's not
       market data (that's on the <a href="#" data-tab-link="assumptions">Assumptions</a> tab). It's
       simply what today's law already allows, compared with what's already built. See
-      <a href="docs/EXISTING_CONDITIONS.md" target="_blank">the full write-up</a> and
-      <a href="docs/DATA_PROVENANCE.md" target="_blank">every source</a>.
+      <a href="https://github.com/hoffmanap/hawaii-housing/blob/main/docs/EXISTING_CONDITIONS.md" target="_blank">the full write-up</a> and
+      <a href="https://github.com/hoffmanap/hawaii-housing/blob/main/docs/DATA_PROVENANCE.md" target="_blank">every source</a>.
     </p>
 
     <div class="stat-grid" id="existing-conditions-headline" style="grid-template-columns:repeat(3,1fr);"></div>
@@ -1139,8 +1141,9 @@
             <button data-metric="pct_used">% of capacity used</button>
           </div>
           <span style="font-size:11.5px;color:var(--muted);" id="capacity-map-count"></span>
+          <button id="capacity-reset-btn" type="button" style="font-size:12px;padding:3px 10px;border:1.5px solid var(--ink);background:#fff;cursor:pointer;margin-left:auto;">Reset view</button>
         </div>
-        <div id="capacity-map" style="height:480px;border:1.5px solid var(--ink);"></div>
+        <div id="capacity-map" style="height:540px;border:1.5px solid var(--ink);"></div>
         <div class="legend-box" style="margin-top:8px;">
           <span id="capacity-map-legend-lo">Less</span>
           <div class="ramp" id="capacity-ramp"></div>
@@ -1213,9 +1216,9 @@
       exists so anyone can check the math. For each reform, you'll find what it does to the housing
       numbers, what assumptions went into it, where those assumptions came from, and the actual
       formula. The full written history, including dead ends and corrections, lives in
-      <a href="docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions Overview</a>,
-      <a href="docs/DATA_PROVENANCE.md" target="_blank">Data Provenance</a>, and
-      <a href="docs/EXISTING_CONDITIONS.md" target="_blank">Existing Conditions</a>.
+      <a href="https://github.com/hoffmanap/hawaii-housing/blob/main/docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions Overview</a>,
+      <a href="https://github.com/hoffmanap/hawaii-housing/blob/main/docs/DATA_PROVENANCE.md" target="_blank">Data Provenance</a>, and
+      <a href="https://github.com/hoffmanap/hawaii-housing/blob/main/docs/EXISTING_CONDITIONS.md" target="_blank">Existing Conditions</a>.
     </p>
 
     <div class="conditions-section" style="grid-template-columns:1fr;">
@@ -1391,7 +1394,7 @@ additional_estimated_units_per_tract = sum(additional_unit_capacity_in_tract) ×
         density math already allows more density than exists today. This was computed internally since the
         Missing Middle buildable-area work (as the == 0 eligibility filter that decides which parcels the
         reform even applies to) but never itself reported until now — see
-        `run_missing_middle_baseline_tract()` in <a href="docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model
+        `run_missing_middle_baseline_tract()` in <a href="https://github.com/hoffmanap/hawaii-housing/blob/main/docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model
         &amp; Assumptions</a>. Honolulu's equivalent baseline is 0 everywhere — a real, stated data gap (no
         sourced density-per-acre rule for Honolulu's R-districts), not a finding that no unused capacity exists there.</p>
       </div>
@@ -1452,7 +1455,7 @@ additional_estimated_units_per_tract = sum(additional_capacity_in_tract) × abso
         overlays, not every bus-served block. <mark class="pink">The dashboard shows this deliberately
         unresolved</mark> rather than narrowing the eligibility footprint without a cited basis for doing so
         — the real suspected problem is the footprint's breadth, not the density figure itself. See
-        <a href="docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions</a> for current
+        <a href="https://github.com/hoffmanap/hawaii-housing/blob/main/docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions</a> for current
         figures by county and mode.</p>
         <p><strong>Feasibility and affordability:</strong> TOD is a
         rental apartment product, not the for-sale townhome ADU/Missing Middle/Parking Reduction test, so
@@ -1470,8 +1473,8 @@ additional_estimated_units_per_tract = sum(additional_capacity_in_tract) × abso
         real ACS B25118 renter-occupied-household income distribution, not the blended all-household one
         used elsewhere. Result: 9 of 31 Honolulu rail-eligible tracts with rental data now clear
         feasibility, versus 0 of 34 under the old (mismatched) for-sale gate. See
-        <a href="docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions</a> and
-        <a href="data/DATA_SOURCES.md" target="_blank">Data Sources</a> for full figures and sourcing.</p>
+        <a href="https://github.com/hoffmanap/hawaii-housing/blob/main/docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions</a> and
+        <a href="https://github.com/hoffmanap/hawaii-housing/blob/main/data/DATA_SOURCES.md" target="_blank">Data Sources</a> for full figures and sourcing.</p>
       </div>
     </div>
 
@@ -1559,7 +1562,7 @@ feasible = (excess_value ≥ 0)</pre>
         takes whichever one pencils better, tagging which tenure "won." This is what lets the dashboard
         report, e.g., how many of ADU's feasibility-adjusted units would plausibly be built (and bought) as
         owner-occupied housing versus built (and rented) as rental housing. See the TOD section's note above
-        and <a href="docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions</a> for the dual-tenure
+        and <a href="https://github.com/hoffmanap/hawaii-housing/blob/main/docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions</a> for the dual-tenure
         mechanism and the real for-sale/rental split by reform.</p>
       </div>
     </div>
@@ -1614,7 +1617,7 @@ affordability_adjusted_units = feasibility_adjusted_units × (pct_households_aff
         units and 32.8 Missing Middle units</strong> clear the affordability gate (Honolulu's split is a
         genuine mix of both tenures). The Existing Conditions "Household income & the affordability gap"
         chart is this same math run in the other direction, against the real sales comps directly.
-        See <a href="docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions</a> for the full
+        See <a href="https://github.com/hoffmanap/hawaii-housing/blob/main/docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions</a> for the full
         dual-tenure mechanism and figures by reform.</p>
       </div>
     </div>
@@ -1665,10 +1668,10 @@ affordability_adjusted_units = feasibility_adjusted_units × (pct_households_aff
           <li>Feasibility's revenue side scales comps-implied price one-sidedly; it is a stated simplification, not a full market-clearing model.</li>
           <li>Zillow publishes no ZIP-level rent data for Kaua'i — only one countywide ZORI figure exists, so the rent chart necessarily mixes tract-level ACS medians with a single countywide line.</li>
           <li>The "over time" sales trend is real but still shorter than ZORI's own 2015+ history for every county (Kaua'i: 17 months; Honolulu: 20; Hawai'i County: 25; Maui: 30).</li>
-          <li>Every county's Transit-Oriented Density figure uses the same statewide statute mechanism, which is known to overstate capacity relative to the real-rezoning alternative Honolulu uses for its own ranking — its gross-capacity figures are shown (by explicit request, since the model has already computed them) but heavily caveated rather than treated as comparable to the other reforms' already-absorption-scaled numbers: see <a href="docs/POLICY_SCENARIO_COMPARISON.md" target="_blank">Policy Scenario Comparison</a> for the full caveat, which is also why TOD starts unchecked in the Scenario Explorer's combined total above.</li>
+          <li>Every county's Transit-Oriented Density figure uses the same statewide statute mechanism, which is known to overstate capacity relative to the real-rezoning alternative Honolulu uses for its own ranking — its gross-capacity figures are shown (by explicit request, since the model has already computed them) but heavily caveated rather than treated as comparable to the other reforms' already-absorption-scaled numbers: see <a href="https://github.com/hoffmanap/hawaii-housing/blob/main/docs/POLICY_SCENARIO_COMPARISON.md" target="_blank">Policy Scenario Comparison</a> for the full caveat, which is also why TOD starts unchecked in the Scenario Explorer's combined total above.</li>
           <li>The default absorption rates are real, county-specific permit-based figures (generic benchmarks of 5.0%–11.0% by county; ADU in Honolulu and Maui uses real ADU-permit rates of 1.55% and 7.56%), not a single statewide number — but it is still a proxy, not a measured redevelopment rate for reform-eligible parcels specifically.</li>
         </ul>
-        <p>Full detail: <a href="docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions Overview</a> §Limitations and Known Edge Cases.</p>
+        <p>Full detail: <a href="https://github.com/hoffmanap/hawaii-housing/blob/main/docs/MODEL_AND_ASSUMPTIONS.md" target="_blank">Model &amp; Assumptions Overview</a> §Limitations and Known Edge Cases.</p>
       </div>
     </div>
 
@@ -1681,8 +1684,8 @@ affordability_adjusted_units = feasibility_adjusted_units × (pct_households_aff
   construction-cost figures from the State of Hawaii OPSD's
   <i>Financial Analysis of TOD Infrastructure Funding and Financing Options</i> (HR&amp;A Advisors et al., 2023).
   Full methodology, data sources, and every stated assumption are in
-  <a href="docs/MODEL_AND_ASSUMPTIONS.md">docs/MODEL_AND_ASSUMPTIONS.md</a> and
-  <a href="data/DATA_SOURCES.md">data/DATA_SOURCES.md</a> in this repository.
+  <a href="https://github.com/hoffmanap/hawaii-housing/blob/main/docs/MODEL_AND_ASSUMPTIONS.md">docs/MODEL_AND_ASSUMPTIONS.md</a> and
+  <a href="https://github.com/hoffmanap/hawaii-housing/blob/main/data/DATA_SOURCES.md">data/DATA_SOURCES.md</a> in this repository.
   Generated from <code>scripts/build_model.py</code> and not updated automatically. After a model
   change, rebuild <code>data/sample/dashboard.geojson</code> and re-embed it into this page.
 </footer>
@@ -1700,6 +1703,16 @@ const COLORS = {
 let geoData = null;
 let map, geoLayer, barChart;
 let capacityMap, capacityMapLayer;
+// Statewide view uses fixed island bounds (not the drawn shapes' bounds, which include offshore water
+// polygons that push Kaua'i against the edge); a single county fits to its own shapes.
+function fitCapacityMap() {
+  if (!capacityMap) return;
+  if (state.capacityMapCounty === "all" || !capacityMapLayer || !capacityMapLayer.getLayers().length) {
+    capacityMap.fitBounds([[18.8, -160.5], [22.35, -154.6]], { animate: false });
+  } else {
+    capacityMap.fitBounds(capacityMapLayer.getBounds().pad(0.05), { animate: false });
+  }
+}
 let pendingCapacityMapFit = true; // same hidden-container-at-load gotcha as pendingMapFit above -- fitBounds computed while the tab is hidden gets the wrong zoom, so it's deferred to the tab-switch handler instead
 let lastCapacityMapFitKey = null; // re-fit when the county FILTER changes (e.g. "All" -> "Hawai'i County"), same pattern as lastFitCountyKey above, not on every metric/geo toggle
 let lastFitCountyKey = null; // forces the first real fitBounds to happen once the map is actually visible -- see render()'s fitBounds call and the tab-click handler
@@ -1962,6 +1975,15 @@ async function init() {
 
   capacityMap = L.map("capacity-map", { zoomControl: true, attributionControl: false, scrollWheelZoom: false }).setView([STATEWIDE_MAP_VIEW[0], STATEWIDE_MAP_VIEW[1]], STATEWIDE_MAP_VIEW[2]);
   // Scroll wheel zooms a map only after you click it, so scrolling the page past a map never hijacks it.
+  // Town labels drawn above the data shapes (the basemap's own labels are covered by them, leaving
+  // fragments like "lu" and "ilo"). Non-interactive, with a white halo so they read on any fill.
+  const TOWN_LABELS = [["Honolulu", 21.307, -157.858], ["Hilo", 19.707, -155.09], ["Kahului", 20.889, -156.47],
+                       ["L\u012bhu\u02bbe", 21.98, -159.37], ["Kailua-Kona", 19.64, -155.996]];
+  [map, capacityMap].forEach(m => {
+    const pane = m.createPane("townLabels"); pane.style.zIndex = 650; pane.style.pointerEvents = "none";
+    TOWN_LABELS.forEach(([name, lat, lng]) => L.marker([lat, lng], { pane: "townLabels", interactive: false, keyboard: false,
+      icon: L.divIcon({ className: "town-label", html: name, iconSize: [0, 0] }) }).addTo(m));
+  });
   // Plain scrolling always scrolls the page; hold Ctrl (or Cmd) and scroll to zoom a map.
   [map, capacityMap].forEach(m => {
     m.getContainer().addEventListener("wheel", ev => {
@@ -2013,7 +2035,7 @@ async function init() {
           setTimeout(() => {
             capacityMap.invalidateSize();
             if (pendingCapacityMapFit && capacityMapLayer && capacityMapLayer.getLayers().length) {
-              capacityMap.fitBounds(capacityMapLayer.getBounds().pad(0.05), { animate: false });
+              fitCapacityMap();
               pendingCapacityMapFit = false;
             }
           }, 50);
@@ -2064,6 +2086,7 @@ async function init() {
   // selected (same bounds the map auto-fits to on load/county change),
   // not a hardcoded statewide view, so it stays correct for a single-
   // county selection too.
+  document.getElementById("capacity-reset-btn").addEventListener("click", fitCapacityMap);
   document.getElementById("map-reset-view-btn").addEventListener("click", () => {
     if (window.__geoLayer && map) {
       map.fitBounds(window.__geoLayer.getBounds().pad(0.04), { animate: false });
@@ -2663,7 +2686,7 @@ function renderBarAndTable() {
       : `${top.name}: ${fmt(top.v)} ${metricLabel.toLowerCase()}`;
     document.getElementById("barchart-deck").textContent =
       (rows.length > 10
-        ? `Chart shows the top 10 of ${rows.length} ${geoWord}s with a nonzero value; every one is in the scrollable list below.`
+        ? `Chart shows the top 10 of ${rows.length} ${geoWord}s with a nonzero value (places with no capacity under the checked reforms are omitted, so this can be fewer than the 99 on the Existing Conditions tab); every one shown is in the scrollable list below.`
         : `Chart shows all ${rows.length} ${geoWord}${rows.length === 1 ? "" : "s"} with a nonzero value in this view.`) +
       ` Current scenario/view/county.` +
       (feasField ? " Red bars failed the feasibility test." : "") +
@@ -2898,7 +2921,7 @@ function renderCapacityMap() {
   const mapVisible = document.getElementById("conditions-tab").style.display !== "none";
   if (mapVisible && pendingCapacityMapFit && capacityMapLayer.getLayers().length) {
     capacityMap.invalidateSize();
-    capacityMap.fitBounds(capacityMapLayer.getBounds().pad(0.05), { animate: false });
+    fitCapacityMap();
     pendingCapacityMapFit = false;
   }
 }
